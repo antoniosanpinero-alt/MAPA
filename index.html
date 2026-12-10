@@ -191,7 +191,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const COLORES = {
   raiz: '#7dff2e', area: '#7dff2e', repo: '#b48bff', carpeta: '#4fa8ff', archivo: '#9fb7c9',
   equipo: '#ffb86b', grupo: '#ffd166', tarea: '#ffd166',
-  'g:P1': '#ff6b8b', 'g:P2': '#ffb86b', 'g:P3': '#6bb8ff', 'g:Hecho': '#5dffb0', 'g:En curso': '#c38bff', 'g:Bloqueado': '#ff4d6d',
+  'g:P1': '#ff6b8b', 'g:P2': '#ffb86b', 'g:P3': '#6bb8ff', 'g:Hecho': '#5dffb0', 'g:En curso': '#c38bff', 'g:Bloqueado': '#ff4d6d', 'g:Pendiente': '#8a95a8',
   'a:motor': '#b48bff', 'a:planning': '#ffd166', 'a:hub': '#7dff2e', 'a:pc': '#ffb86b', 'a:repo': '#8f9bff'
 };
 const ICONOS = {
@@ -425,8 +425,10 @@ function pintarFicha() {
 
 function abrirHoja(n) {
   const i = n.info || {};
-  let html = `<div class="asa"></div><h3>${esc(n.tipo === 'tarea' ? (i.hecha ? '✓ ' : '') + 'Tarea' : n.nombre)}</h3>`;
-  if (n.tipo === 'tarea') {
+  let html = `<div class="asa"></div><h3>${esc(n.tipo === 'tarea' ? (i.hecha ? '✓ ' : '') + (i.grupo === 'Pendiente' ? 'Motor pendiente' : 'Tarea') : n.nombre)}</h3>`;
+  if (n.tipo === 'grupo' || n.tipo === 'area') {
+    html += `<p>${esc(i.descripcion || '')}</p><p class="meta">Aún no hay nada aquí.</p>`;
+  } else if (n.tipo === 'tarea') {
     html += `<p>${esc(i.texto)}</p><div>`;
     if (i.quien) html += `<span class="chip">👤 ${esc(i.quien)}</span>`;
     if (i.tiempo) html += `<span class="chip">⏱ ${esc(i.tiempo)}</span>`;
