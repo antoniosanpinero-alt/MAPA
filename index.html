@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Mapa · Cerebro</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Ccircle cx='24' cy='30' r='13' fill='none' stroke='%237dff2e' stroke-width='3'/%3E%3Ccircle cx='40' cy='30' r='13' fill='none' stroke='%2339ff14' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --fondo: #000000;
+    --cian: #7dff2e;
+    --violeta: #b48bff;
+    --texto: #e8f6ff;
+    --tenue: #8aa3b8;
+    --panel: rgba(6, 10, 8, .82);
+    --borde: rgba(125, 255, 46, .22);
+    --seguro-abajo: env(safe-area-inset-bottom, 0px);
+    --seguro-arriba: env(safe-area-inset-top, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--texto);
+    font: 15px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden; overscroll-behavior: none; touch-action: manipulation; }
+  button { font: inherit; color: inherit; }
+  #lienzo { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #nodos { position: fixed; inset: 0; pointer-events: none; }
+
+  .nodo { position: absolute; left: 0; top: 0; width: 96px; margin-left: -48px; margin-top: -26px;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    background: none; border: 0; padding: 0; cursor: pointer; pointer-events: auto;
+    will-change: transform, opacity; }
+  .orbe { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 55%, white 10%) 0%, color-mix(in srgb, var(--c) 28%, transparent) 45%, rgba(3,4,12,.6) 75%);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 60%, transparent), 0 0 18px color-mix(in srgb, var(--c) 45%, transparent), inset 0 0 14px color-mix(in srgb, var(--c) 35%, transparent);
+    transition: transform .2s ease, box-shadow .2s ease; position: relative; }
+  .orbe svg { width: 24px; height: 24px; stroke: white; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: .95; }
+  .nodo:active .orbe { transform: scale(.92); }
+  @media (hover: hover) { .nodo:hover .orbe { transform: scale(1.08); box-shadow: 0 0 0 1px var(--c), 0 0 28px color-mix(in srgb, var(--c) 70%, transparent), inset 0 0 14px color-mix(in srgb, var(--c) 45%, transparent); } }
+  .nodo:focus-visible .orbe { outline: 2px solid white; outline-offset: 3px; }
+  .etiqueta { font-size: 12px; line-height: 1.2; text-align: center; max-width: 96px; color: var(--texto);
+    text-shadow: 0 1px 6px #000, 0 0 2px #000; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+  .insignia { position: absolute; top: -4px; right: -6px; min-width: 20px; height: 20px; border-radius: 10px; padding: 0 5px;
+    font-size: 11px; font-weight: 600; display: grid; place-items: center; background: #060a06; border: 1px solid var(--c); color: white; }
+  .nodo.centro { width: 140px; margin-left: -70px; margin-top: -36px; }
+  .nodo.centro .orbe { width: 72px; height: 72px; }
+  .nodo.centro .orbe svg { width: 32px; height: 32px; }
+  .nodo.centro .etiqueta { font-size: 14px; font-weight: 600; max-width: 140px; }
+  .nodo.mas .orbe { background: rgba(255,255,255,.06); box-shadow: 0 0 0 1px rgba(255,255,255,.35); }
+  .anillo { position: absolute; inset: -6px; border-radius: 50%;
+    background: conic-gradient(#5dffb0 calc(var(--p) * 1turn), rgba(255,255,255,.12) 0);
+    -webkit-mask: radial-gradient(circle, transparent 62%, #000 63%); mask: radial-gradient(circle, transparent 62%, #000 63%); }
+
+  /* barra superior */
+  #arriba { position: fixed; top: 0; left: 0; right: 0; padding: calc(10px + var(--seguro-arriba)) 12px 10px;
+    display: flex; align-items: center; gap: 8px; z-index: 5; pointer-events: none;
+    background: linear-gradient(#000000e6, #00000000); }
+  #arriba > * { pointer-events: auto; }
+  .boton { height: 40px; min-width: 40px; border-radius: 20px; border: 1px solid var(--borde); background: var(--panel);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: grid; place-items: center; padding: 0 12px; cursor: pointer; }
+  .boton svg { width: 18px; height: 18px; stroke: var(--texto); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #migas { flex: 1; min-width: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; font-size: 13px; }
+  #migas::-webkit-scrollbar { display: none; }
+  #migas button { background: none; border: 0; padding: 6px 4px; color: var(--tenue); cursor: pointer; }
+  #migas button:last-child { color: var(--texto); font-weight: 600; }
+  #migas span { color: #3c5166; align-self: center; }
+
+  /* panel de info del nodo central */
+  #ficha { position: fixed; left: 12px; right: 12px; bottom: calc(12px + var(--seguro-abajo)); z-index: 5;
+    max-width: 520px; margin: 0 auto; padding: 12px 14px; border-radius: 16px; background: var(--panel);
+    border: 1px solid var(--borde); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .35s; font-size: 13px; color: var(--tenue); }
+  #ficha.oculta { transform: translateY(20px); opacity: 0; pointer-events: none; }
+  #ficha h2 { margin: 0 0 2px; font-size: 15px; color: var(--texto); }
+  #ficha .fila { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; }
+  #ficha a { color: var(--cian); }
+  .barra { height: 6px; border-radius: 3px; background: rgba(255,255,255,.1); overflow: hidden; margin-top: 8px; }
+  .barra i { display: block; height: 100%; background: linear-gradient(90deg, #5dffb0, var(--cian)); border-radius: 3px; }
+
+  /* hoja de detalle */
+  #velo { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 8; opacity: 0; pointer-events: none; transition: opacity .3s; }
+  #velo.visible { opacity: 1; pointer-events: auto; }
+  #hoja { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; max-width: 560px; margin: 0 auto;
+    background: #050805f2; border: 1px solid var(--borde); border-bottom: 0; border-radius: 20px 20px 0 0;
+    padding: 10px 18px calc(20px + var(--seguro-abajo)); transform: translateY(105%); transition: transform .38s cubic-bezier(.2,.8,.2,1);
+    max-height: 75vh; overflow-y: auto; }
+  #hoja.visible { transform: none; }
+  #hoja .asa { width: 40px; height: 4px; border-radius: 2px; background: #33465a; margin: 0 auto 12px; }
+  #hoja h3 { margin: 0 0 6px; font-size: 17px; }
+  #hoja p { margin: 6px 0; color: #c3d6e6; }
+  #hoja .meta { font-size: 13px; color: var(--tenue); }
+  #hoja .chip { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; margin: 2px 4px 2px 0; border: 1px solid var(--borde); color: var(--texto); }
+  #hoja .acciones { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  #hoja .acciones a, #hoja .acciones button { flex: 1; min-width: 140px; text-align: center; text-decoration: none; padding: 12px; border-radius: 12px; background: rgba(125,255,46,.12); border: 1px solid var(--borde); color: var(--texto); cursor: pointer; }
+  code.ruta { display: block; font-size: 12px; color: var(--cian); background: rgba(125,255,46,.06); padding: 8px 10px; border-radius: 8px; word-break: break-all; margin-top: 8px; }
+
+  /* buscador */
+  #buscador { position: fixed; inset: 0; z-index: 10; background: #000000f2; display: none; flex-direction: column;
+    padding: calc(12px + var(--seguro-arriba)) 12px 12px; }
+  #buscador.visible { display: flex; }
+  #buscador .caja { display: flex; gap: 8px; }
+  #buscador input { flex: 1; height: 44px; border-radius: 22px; border: 1px solid var(--borde); background: var(--panel); color: var(--texto); padding: 0 16px; font-size: 16px; outline: none; }
+  #buscador input:focus { border-color: var(--cian); }
+  #resultados { list-style: none; margin: 12px 0 0; padding: 0; overflow-y: auto; flex: 1; }
+  #resultados li button { width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid #ffffff10; padding: 12px 6px; cursor: pointer; display: flex; gap: 10px; align-items: center; }
+  #resultados .punto { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--c); box-shadow: 0 0 8px var(--c); }
+  #resultados small { display: block; color: var(--tenue); font-size: 12px; word-break: break-all; }
+
+  /* candado */
+  #candado { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at 50% 40%, #07140a 0%, #000 70%); }
+  #candado.fuera { display: none; }
+  #candado form { width: 100%; max-width: 340px; text-align: center; }
+  #candado h1 { font-size: 22px; margin: 18px 0 6px; letter-spacing: .02em; }
+  #candado p { color: var(--tenue); margin: 0 0 18px; font-size: 14px; }
+  #candado input[type=password] { width: 100%; height: 48px; border-radius: 24px; border: 1px solid var(--borde); background: var(--panel); color: var(--texto); padding: 0 18px; font-size: 16px; outline: none; text-align: center; }
+  #candado input[type=password]:focus { border-color: var(--cian); box-shadow: 0 0 0 3px #7dff2e22; }
+  #candado button[type=submit] { margin-top: 12px; width: 100%; height: 48px; border-radius: 24px; border: 0; cursor: pointer; font-weight: 600;
+    background: linear-gradient(90deg, var(--cian), #39ff14); color: #031005; }
+  #candado label { display: flex; gap: 8px; justify-content: center; align-items: center; margin-top: 12px; color: var(--tenue); font-size: 13px; }
+  #candado .error { color: #ff8a9a; min-height: 20px; margin-top: 10px; font-size: 13px; }
+  .logo { width: 72px; height: 72px; margin: 0 auto; border-radius: 50%; box-shadow: 0 0 40px #7dff2e55, inset 0 0 20px #7dff2e55; border: 1px solid #7dff2e66; display: grid; place-items: center; }
+  .logo svg { width: 38px; height: 38px; stroke: var(--cian); fill: none; stroke-width: 1.6; }
+
+  #pista { position: fixed; left: 0; right: 0; bottom: calc(14% + var(--seguro-abajo)); text-align: center; z-index: 4; pointer-events: none; color: var(--cian);
+    font-size: 13px; letter-spacing: .18em; text-transform: uppercase; opacity: .85; transition: opacity .5s; text-shadow: 0 0 12px #7dff2e; }
+  #pista.oculta { opacity: 0; }
+  #sello { position: fixed; right: 12px; top: calc(58px + var(--seguro-arriba)); z-index: 4; font-size: 11px; color: #5c768c; pointer-events: none; text-align: right; }
+
+  @media (prefers-reduced-motion: reduce) { #ficha, #hoja, .orbe { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="lienzo" aria-hidden="true"></canvas>
+<div id="nodos" role="group" aria-label="Mapa de nodos"></div>
+
+<header id="arriba">
+  <button class="boton" id="btnInicio" aria-label="Volver al cerebro">
+    <svg viewBox="0 0 24 24"><path d="M9 4.5a3 3 0 0 0-3 3 3 3 0 0 0-2 5.2A3 3 0 0 0 7 17a2.5 2.5 0 0 0 5 .5V5.5A2.5 2.5 0 0 0 9 4.5z"/><path d="M15 4.5a3 3 0 0 1 3 3 3 3 0 0 1 2 5.2A3 3 0 0 1 17 17a2.5 2.5 0 0 1-5 .5"/></svg>
+  </button>
+  <nav id="migas" aria-label="Dónde estás"></nav>
+  <button class="boton" id="btnBuscar" aria-label="Buscar">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+  </button>
+</header>
+<div id="sello"></div>
+<div id="pista">Toca el cerebro</div>
+
+<section id="ficha" class="oculta" aria-live="polite"></section>
+<div id="velo"></div>
+<section id="hoja" role="dialog" aria-modal="true" aria-label="Detalle"></section>
+
+<div id="buscador" role="dialog" aria-label="Buscar">
+  <div class="caja">
+    <input id="q" type="search" placeholder="Busca un archivo, carpeta o tarea…" autocomplete="off" enterkeyhint="search">
+    <button class="boton" id="btnCerrarBuscar" aria-label="Cerrar">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <ul id="resultados"></ul>
+</div>
+
+<div id="candado">
+  <form id="formClave" autocomplete="on">
+    <div class="logo"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+    <h1>Tu cerebro</h1>
+    <p>El mapa está cifrado. Escribe tu contraseña para abrirlo.</p>
+    <input type="text" name="usuario" value="mapa" autocomplete="username" hidden>
+    <input id="clave" type="password" autocomplete="current-password" placeholder="Contraseña" required>
+    <button type="submit">Abrir</button>
+    <label><input type="checkbox" id="recordar" checked> Recordar en este dispositivo</label>
+    <div class="error" id="errorClave" role="alert"></div>
+  </form>
+</div>
+
+<script>
+(() => {
+'use strict';
+// ================== utilidades ==================
+const $ = s => document.querySelector(s);
+const lienzo = $('#lienzo'), ctx = lienzo.getContext('2d');
+const capa = $('#nodos');
+const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W = 0, H = 0, DPR = 1;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const COLORES = {
+  raiz: '#7dff2e', area: '#7dff2e', repo: '#b48bff', carpeta: '#4fa8ff', archivo: '#9fb7c9',
+  equipo: '#ffb86b', grupo: '#ffd166', tarea: '#ffd166',
+  'g:P1': '#ff6b8b', 'g:P2': '#ffb86b', 'g:P3': '#6bb8ff', 'g:Hecho': '#5dffb0', 'g:En curso': '#c38bff', 'g:Bloqueado': '#ff4d6d',
+  'a:motor': '#b48bff', 'a:planning': '#ffd166', 'a:hub': '#7dff2e', 'a:pc': '#ffb86b', 'a:repo': '#8f9bff'
+};
+const ICONOS = {
+  motor: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="4"/>',
+  planning: '<path d="M4 6h10M4 12h16M4 18h7"/><path d="m16 5 2 2 3-3"/>',
+  hub: '<path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="m4 7 8 4 8-4M12 11v10"/>',
+  pc: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  repo: '<path d="M6 3h11a1 1 0 0 1 1 1v16l-3-2-3 2-3-2-3 2V4a1 1 0 0 1 1-1z"/>',
+  carpeta: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  archivo: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+  tarea: '<rect x="4" y="4" width="16" height="16" rx="4"/>',
+  hecha: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8 12 3 3 5-6"/>',
+  grupo: '<path d="M5 4h14v4H5zM5 10h14v4H5zM5 16h14v4H5z"/>',
+  equipo: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  raiz: '<path d="M9 4.5a3 3 0 0 0-3 3 3 3 0 0 0-2 5.2A3 3 0 0 0 7 17a2.5 2.5 0 0 0 5 .5V5.5A2.5 2.5 0 0 0 9 4.5z"/><path d="M15 4.5a3 3 0 0 1 3 3 3 3 0 0 1 2 5.2A3 3 0 0 1 17 17a2.5 2.5 0 0 1-5 .5"/>',
+  mas: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  menos: '<path d="M19 12H5M11 6l-6 6 6 6"/>'
+};
+const colorDe = n => n.tipo === 'grupo' ? (COLORES['g:' + n.grupo] || COLORES.grupo)
+  : n.tipo === 'tarea' ? (COLORES['g:' + n.info?.grupo] || COLORES.tarea)
+  : n.tipo === 'area' ? (COLORES['a:' + n.icono] || COLORES.area)
+  : (COLORES[n.tipo] || '#9fb7c9');
+const iconoDe = n => n.tipo === 'area' ? ICONOS[n.icono] || ICONOS.hub
+  : n.tipo === 'tarea' ? (n.info?.hecha ? ICONOS.hecha : ICONOS.tarea)
+  : ICONOS[n.tipo] || ICONOS.archivo;
+
+function haceCuanto(iso) {
+  if (!iso) return '';
+  const s = (Date.now() - new Date(iso)) / 1000;
+  if (s < 90) return 'hace un momento';
+  if (s < 3600) return `hace ${Math.round(s / 60)} min`;
+  if (s < 86400) return `hace ${Math.round(s / 3600)} h`;
+  const d = Math.round(s / 86400); return d === 1 ? 'ayer' : `hace ${d} días`;
+}
+const tam = b => !b ? '' : b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(1) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
+
+// ================== datos y descifrado ==================
+let DATOS = null; const PADRE = new Map(); const TODOS = [];
+function indexar(n, p) { if (p) PADRE.set(n.id, p); TODOS.push(n); (n.hijos || []).forEach(h => indexar(h, n)); }
+
+const deB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function descifrar(paquete, clave) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(clave), 'PBKDF2', false, ['deriveKey']);
+  const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: deB64(paquete.sal), iterations: paquete.iter, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const plano = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deB64(paquete.iv) }, k, deB64(paquete.datos));
+  return JSON.parse(new TextDecoder().decode(plano));
+}
+async function cargarPaquete() {
+  for (const f of ['datos.enc.json', 'datos.json']) {
+    try { const r = await fetch(f + '?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) return await r.json(); } catch {}
+  }
+  throw new Error('No encuentro los datos del mapa');
+}
+async function arrancar() {
+  let paquete;
+  try { paquete = await cargarPaquete(); } catch (e) { $('#errorClave').textContent = e.message; return; }
+  if (!paquete.cifrado) return listo(paquete);
+  const guardada = localStorage.getItem('mapa-clave');
+  if (guardada) { try { return listo(await descifrar(paquete, guardada)); } catch { localStorage.removeItem('mapa-clave'); } }
+  $('#formClave').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const clave = $('#clave').value; $('#errorClave').textContent = 'Abriendo…';
+    try {
+      const d = await descifrar(paquete, clave);
+      if ($('#recordar').checked) localStorage.setItem('mapa-clave', clave);
+      listo(d);
+    } catch { $('#errorClave').textContent = 'Contraseña incorrecta'; }
+  });
+  $('#clave').focus();
+}
+function listo(d) {
+  DATOS = d; indexar(d.raiz, null);
+  $('#candado').classList.add('fuera');
+  $('#sello').textContent = 'Actualizado ' + haceCuanto(d.generado);
+  const destino = location.hash.slice(1);
+  if (destino && TODOS.find(n => n.id === destino)) { abierto = 1; aperturaObj = 1; enfocar(TODOS.find(n => n.id === destino), false); }
+  else enfocar(d.raiz, false);
+}
+
+// ================== escena ==================
+let actual = null, pagina = 0;
+let abierto = 0, aperturaObj = 0;             // 0 = cerebro cerrado, 1 = abierto
+const vivos = new Map();                       // id -> {el, x, y, tx, ty, a, ta, nodo, centro}
+const POR_PAGINA = 12;
+// zona libre para los nodos: entre la barra de arriba y la ficha de abajo
+function zonaLibre() {
+  const arriba = 76;
+  const ficha = document.getElementById('ficha');
+  const abajo = ficha && !ficha.classList.contains('oculta') ? ficha.offsetHeight + 24 : 24;
+  return { arriba, abajo: H - abajo };
+}
+const centroPantalla = () => { const z = zonaLibre(); return { x: W / 2, y: (z.arriba + z.abajo) / 2 }; };
+
+function crearEl(n, opts = {}) {
+  const b = document.createElement('button');
+  b.className = 'nodo' + (opts.centro ? ' centro' : '') + (opts.mas ? ' mas' : '');
+  b.style.setProperty('--c', opts.color || colorDe(n));
+  const cuenta = n.hijos?.length;
+  let extra = '';
+  if (n.info && typeof n.info.progreso === 'number') extra = `<span class="anillo" style="--p:${n.info.progreso}"></span>`;
+  b.innerHTML = `<span class="orbe">${extra}<svg viewBox="0 0 24 24">${opts.icono || iconoDe(n)}</svg>${cuenta && !opts.centro ? `<span class="insignia">${cuenta}</span>` : ''}</span><span class="etiqueta">${esc(opts.etiqueta || n.nombre)}</span>`;
+  b.setAttribute('aria-label', (opts.etiqueta || n.nombre) + (cuenta ? `, ${cuenta} dentro` : ''));
+  capa.appendChild(b);
+  return b;
+}
+
+function posiciones(cantidad) {
+  const c = centroPantalla();
+  const movil = W < 700;
+  const z = zonaLibre();
+  // margen: medio orbe por arriba y orbe + etiqueta de 2 líneas por abajo
+  const ry = Math.max(80, Math.min((z.abajo - z.arriba) / 2 - 58, 340));
+  const rx = Math.min(W * (movil ? 0.36 : 0.3), 360, Math.max(ry * 2.2, 140));
+  const res = [];
+  const dosAnillos = cantidad > 7;
+  const n1 = dosAnillos ? Math.max(4, Math.floor(cantidad * .4)) : cantidad;
+  for (let i = 0; i < cantidad; i++) {
+    const anillo = dosAnillos && i >= n1 ? 1 : 0;
+    const k = anillo ? i - n1 : i, total = anillo ? cantidad - n1 : n1;
+    const desfase = anillo ? Math.PI / total : 0;
+    const ang = -Math.PI / 2 + (anillo ? desfase : 0) + (k / total) * Math.PI * 2;
+    const f = dosAnillos ? (anillo ? 1.04 : 0.62) : 0.9;
+    res.push({ x: c.x + Math.cos(ang) * rx * f, y: c.y + Math.sin(ang) * ry * f });
+  }
+  return res;
+}
+
+function enfocar(n, guardarHistoria = true, pag = 0) {
+  if (!n) return;
+  cerrarHoja();
+  if (actual !== n) pagina = pag; else pagina = pag;
+  actual = n;
+  pintarFicha();
+  if (guardarHistoria) history.pushState(null, '', '#' + n.id);
+  const c = centroPantalla();
+  const esRaiz = n.tipo === 'raiz';
+  $('#pista').classList.toggle('oculta', !(esRaiz && aperturaObj === 0));
+
+  // qué se ve: centro (si no es raíz) + hijos de esta página
+  const hijos = (esRaiz && aperturaObj === 0) ? [] : (n.hijos || []);
+  const paginas = Math.max(1, Math.ceil(hijos.length / POR_PAGINA));
+  pagina = Math.min(pagina, paginas - 1);
+  let visibles = hijos.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA).map(h => ({ nodo: h }));
+  if (pagina > 0) visibles.unshift({ nodo: { id: n.id + ':ant', nombre: 'Anteriores' }, especial: 'ant' });
+  if (pagina < paginas - 1) visibles.push({ nodo: { id: n.id + ':sig', nombre: `Ver más (${hijos.length - (pagina + 1) * POR_PAGINA})` }, especial: 'sig' });
+
+  const pos = posiciones(visibles.length);
+  const quedan = new Set();
+  // nodo central
+  if (!esRaiz) {
+    quedan.add(n.id);
+    let v = vivos.get(n.id);
+    if (v && !v.centro) { v.el.remove(); vivos.delete(n.id); v = null; }
+    if (!v) {
+      const el = crearEl(n, { centro: true });
+      el.addEventListener('click', () => irArriba());
+      const prev = [...vivos.values()].find(o => o.nodo === n);
+      v = { el, x: prev?.x ?? c.x, y: prev?.y ?? c.y, a: 0, nodo: n, centro: true };
+      vivos.set(n.id, v);
+    }
+    v.tx = c.x; v.ty = c.y; v.ta = 1;
+  }
+  visibles.forEach((item, i) => {
+    const h = item.nodo; quedan.add(h.id);
+    let v = vivos.get(h.id);
+    if (v && v.centro) { v.el.remove(); vivos.delete(h.id); v = null; }
+    if (!v) {
+      const el = item.especial
+        ? crearEl(h, { mas: true, color: '#ffffff', icono: item.especial === 'sig' ? ICONOS.mas : ICONOS.menos })
+        : crearEl(h);
+      el.addEventListener('click', () => {
+        if (item.especial === 'sig') return enfocar(n, false, pagina + 1);
+        if (item.especial === 'ant') return enfocar(n, false, pagina - 1);
+        tocar(h);
+      });
+      v = { el, x: c.x, y: c.y, a: 0, nodo: h };
+      vivos.set(h.id, v);
+    }
+    v.tx = pos[i].x; v.ty = pos[i].y; v.ta = 1; v.orden = i;
+  });
+  // los que sobran se desvanecen hacia el centro
+  for (const [id, v] of vivos) if (!quedan.has(id)) { v.ta = 0; v.tx = c.x; v.ty = c.y; v.morir = true; }
+  for (const v of vivos.values()) if (quedan.has(v.nodo.id)) v.morir = false;
+
+  pintarMigas(); pintarFicha();
+}
+
+function tocar(n) {
+  if (n.hijos && n.hijos.length) enfocar(n); else abrirHoja(n);
+}
+function irArriba() {
+  if (!actual) return;
+  if (actual.hijos?.length === 0 || !actual.hijos) return abrirHoja(actual);
+  const p = PADRE.get(actual.id);
+  if (p) enfocar(p); else abrirHoja(actual);
+}
+
+function pintarMigas() {
+  const cadena = []; let n = actual;
+  while (n) { cadena.unshift(n); n = PADRE.get(n.id); }
+  $('#migas').innerHTML = cadena.map((m, i) => `${i ? '<span>›</span>' : ''}<button data-id="${m.id}">${esc(m.nombre)}</button>`).join('');
+  $('#migas').querySelectorAll('button').forEach(b => b.addEventListener('click', () => enfocar(TODOS.find(t => t.id === b.dataset.id))));
+  $('#migas').scrollLeft = 1e5;
+}
+
+function pintarFicha() {
+  const n = actual, f = $('#ficha');
+  if (!n || n.tipo === 'raiz') {
+    if (aperturaObj && DATOS) {
+      const plan = DATOS.raiz.hijos.find(a => a.icono === 'planning');
+      f.innerHTML = `<h2>Todo lo tuyo, en un sitio</h2>${plan ? `<div>${esc(plan.info.descripcion)}</div><div class="barra"><i style="width:${Math.round(plan.info.progreso * 100)}%"></i></div><div class="fila"><span>${plan.info.hechas} de ${plan.info.total} tareas hechas</span></div>` : ''}`;
+      f.classList.remove('oculta');
+    } else f.classList.add('oculta');
+    return;
+  }
+  const i = n.info || {};
+  const partes = [];
+  if (i.descripcion) partes.push(`<div>${esc(i.descripcion)}</div>`);
+  if (typeof i.progreso === 'number') partes.push(`<div class="barra"><i style="width:${Math.round(i.progreso * 100)}%"></i></div>`);
+  const fila = [];
+  if (n.hijos) fila.push(`${n.hijos.length} dentro`);
+  if (typeof i.progreso === 'number') fila.push(`${i.hechas}/${i.total} hechas`);
+  if (i.version) fila.push(`v${esc(i.version)}`);
+  if (i.ultimoCambio) fila.push(`Último cambio ${haceCuanto(i.ultimoCambio)}`);
+  if (i.actualizado) fila.push(`Actualizado ${haceCuanto(i.actualizado)}`);
+  if (n.url) fila.push(`<a href="${esc(n.url)}" target="_blank" rel="noopener">Abrir en GitHub</a>`);
+  f.innerHTML = `<h2>${esc(n.nombre)}</h2>${partes.join('')}<div class="fila">${fila.map(x => `<span>${x}</span>`).join('')}</div>`;
+  f.classList.remove('oculta');
+}
+
+function abrirHoja(n) {
+  const i = n.info || {};
+  let html = `<div class="asa"></div><h3>${esc(n.tipo === 'tarea' ? (i.hecha ? '✓ ' : '') + 'Tarea' : n.nombre)}</h3>`;
+  if (n.tipo === 'tarea') {
+    html += `<p>${esc(i.texto)}</p><div>`;
+    if (i.quien) html += `<span class="chip">👤 ${esc(i.quien)}</span>`;
+    if (i.tiempo) html += `<span class="chip">⏱ ${esc(i.tiempo)}</span>`;
+    if (i.grupo) html += `<span class="chip" style="border-color:${colorDe(n)}">${esc(i.grupo)}</span>`;
+    if (i.fecha) html += `<span class="chip">📅 ${esc(i.fecha)}</span>`;
+    html += `</div>`;
+    const plan = DATOS.raiz.hijos.find(a => a.icono === 'planning');
+    if (plan?.url) html += `<div class="acciones"><a href="${esc(plan.url)}" target="_blank" rel="noopener">Ver el tablero en GitHub</a></div>`;
+  } else {
+    const fila = [n.tipo === 'carpeta' ? 'Carpeta vacía' : 'Archivo'];
+    if (i.tam) fila.push(tam(i.tam));
+    html += `<div class="meta">${fila.join(' · ')}</div>`;
+    if (n.ruta) html += `<code class="ruta">${esc(n.ruta)}</code>`;
+    html += `<div class="acciones">`;
+    if (n.url) html += `<a href="${esc(n.url)}" target="_blank" rel="noopener">Abrir en GitHub</a>`;
+    if (n.ruta) html += `<button type="button" id="copiarRuta">Copiar ruta</button>`;
+    html += `</div>`;
+  }
+  $('#hoja').innerHTML = html;
+  $('#copiarRuta')?.addEventListener('click', e => { navigator.clipboard?.writeText(n.ruta); e.target.textContent = 'Copiada'; });
+  $('#hoja').classList.add('visible'); $('#velo').classList.add('visible');
+}
+function cerrarHoja() { $('#hoja').classList.remove('visible'); $('#velo').classList.remove('visible'); }
+$('#velo').addEventListener('click', cerrarHoja);
+// deslizar hacia abajo para cerrar la hoja
+let y0 = null;
+$('#hoja').addEventListener('touchstart', e => { y0 = $('#hoja').scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+$('#hoja').addEventListener('touchend', e => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 70) cerrarHoja(); y0 = null; });
+
+$('#btnInicio').addEventListener('click', () => DATOS && enfocar(DATOS.raiz));
+window.addEventListener('popstate', () => {
+  if (!DATOS) return;
+  const n = TODOS.find(t => t.id === location.hash.slice(1)) || DATOS.raiz;
+  enfocar(n, false);
+});
+
+// ================== buscador ==================
+function rutaTexto(n) { const c = []; let p = PADRE.get(n.id); while (p && p.tipo !== 'raiz') { c.unshift(p.nombre); p = PADRE.get(p.id); } return c.join(' › '); }
+const normal = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+$('#btnBuscar').addEventListener('click', () => { if (!DATOS) return; $('#buscador').classList.add('visible'); $('#q').value = ''; buscar(); setTimeout(() => $('#q').focus(), 50); });
+$('#btnCerrarBuscar').addEventListener('click', () => $('#buscador').classList.remove('visible'));
+$('#q').addEventListener('input', buscar);
+function buscar() {
+  const q = normal($('#q').value.trim());
+  const lista = $('#resultados');
+  if (!q) { lista.innerHTML = `<li style="color:var(--tenue);padding:12px 6px">Escribe para buscar entre ${TODOS.length - 1} cosas.</li>`; return; }
+  const res = TODOS.filter(n => n.tipo !== 'raiz' && (normal(n.nombre).includes(q) || normal(n.info?.texto).includes(q))).slice(0, 60);
+  lista.innerHTML = res.length ? res.map(n => `<li><button data-id="${n.id}" style="--c:${colorDe(n)}"><span class="punto"></span><span>${esc(n.nombre)}<small>${esc(rutaTexto(n))}</small></span></button></li>`).join('')
+    : `<li style="color:var(--tenue);padding:12px 6px">Nada con "${esc($('#q').value)}".</li>`;
+  lista.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    const n = TODOS.find(t => t.id === b.dataset.id);
+    $('#buscador').classList.remove('visible');
+    abierto = aperturaObj = 1;
+    if (n.hijos?.length) enfocar(n); else { enfocar(PADRE.get(n.id)); setTimeout(() => abrirHoja(n), 450); }
+  }));
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { cerrarHoja(); $('#buscador').classList.remove('visible'); }
+  if (e.key === '/' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); $('#btnBuscar').click(); }
+});
+
+// ================== fondo: estrellas y nebulosa ==================
+let estrellas = [];
+function crearEstrellas() {
+  const n = Math.round(Math.min(900, W * H / 1100));
+  estrellas = Array.from({ length: n }, () => ({
+    x: Math.random() * W, y: Math.random() * H, z: Math.random() ** 2,
+    r: Math.random() < .03 ? 2.2 : Math.random() * 1.1 + .3, tono: Math.random() < .15 ? (Math.random() < .5 ? '200,215,255' : '255,235,210') : '235,240,255', f: Math.random() * Math.PI * 2, v: .5 + Math.random() * 1.5 }));
+}
+let nebulosa = null;
+function crearNebulosa() {
+  nebulosa = document.createElement('canvas'); nebulosa.width = W; nebulosa.height = H;
+  const g = nebulosa.getContext('2d');
+  const manchas = [[.2, .25, '#140a26'], [.85, .7, '#06141c'], [.5, .55, '#06140a']];
+  for (const [x, y, c] of manchas) {
+    const r = Math.max(W, H) * (.35 + Math.random() * .25);
+    const gr = g.createRadialGradient(x * W, y * H, 0, x * W, y * H, r);
+    gr.addColorStop(0, c + '66'); gr.addColorStop(1, c + '00');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  }
+}
+
+// ================== el cerebro holográfico ==================
+const PUNTOS = [];
+(function crearCerebro() {
+    const total = matchMedia('(max-width: 600px)').matches ? 1500 : 2200;
+  let i = 0, intentos = 0;
+  while (i < total && intentos++ < total * 40) {
+    const lado = i % 2 ? 1 : -1;
+    const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, s = Math.sqrt(1 - u * u);
+    let x = s * Math.cos(th), y = u, z = s * Math.sin(th);
+    // circunvoluciones: los puntos se agrupan en crestas sinuosas
+    const cresta = Math.sin(11 * z + 3 * Math.sin(6 * y + 2 * x) + 4 * x) * Math.cos(9 * y - 2 * z);
+    if (Math.abs(cresta) > .35 && Math.random() > .12) continue;
+    const pl = 1 + .05 * cresta;
+    x = (x * .5 + .5) * .78 * lado * pl;            // cada hemisferio, de la cisura hacia fuera
+    y *= .62 * pl; z *= 1.05 * pl;
+    if (y < -.28) y = -.28 + (y + .28) * .35;        // base más plana
+    if (z > .7) y *= 1 - (z - .7) * .6;               // lóbulo frontal más redondeado
+    PUNTOS.push({ x, y, z, lado, b: Math.random(), tipo: 0 }); i++;
+  }
+  // cerebelo y tronco
+  for (let i = 0; i < 260; i++) {
+    const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, s = Math.sqrt(1 - u * u);
+    PUNTOS.push({ x: s * Math.cos(th) * .55, y: -.42 + u * .2, z: -.72 + s * Math.sin(th) * .3, lado: 0, b: Math.random(), tipo: 1 });
+  }
+  for (let i = 0; i < 70; i++) {
+    const t = Math.random(), a = Math.random() * Math.PI * 2;
+    PUNTOS.push({ x: Math.cos(a) * .1, y: -.45 - t * .45, z: -.35 + Math.sin(a) * .1 - t * .1, lado: 0, b: Math.random(), tipo: 1 });
+  }
+})();
+let sinapsis = [];
+function nuevaSinapsis() {
+  const a = PUNTOS[(Math.random() * PUNTOS.length) | 0];
+  let mejor = null, d = 1e9;
+  for (let k = 0; k < 30; k++) {
+    const b = PUNTOS[(Math.random() * PUNTOS.length) | 0];
+    const dd = (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2;
+    if (b !== a && dd < d && dd > .02) { d = dd; mejor = b; }
+  }
+  if (mejor) sinapsis.push({ a, b: mejor, t: 0, v: .012 + Math.random() * .02 });
+}
+
+function proyectar(p, rot, sep, R, cx, cy) {
+  const x0 = p.x + p.lado * sep;
+  const rr = Math.sin(rot) * .5 + .3, cr2 = Math.cos(rr), sr2 = Math.sin(rr);
+  let x = x0 * cr2 + p.z * sr2, z = -x0 * sr2 + p.z * cr2;
+  const inc = -.62, ci = Math.cos(inc), si = Math.sin(inc);
+  const y = p.y * ci - z * si; z = p.y * si + z * ci;
+  const persp = 2.6 / (2.6 + z);
+  return { x: cx + x * R * persp, y: cy - y * R * persp, z, persp };
+}
+
+let reloj = 0;
+function dibujarCerebro(t, cx, cy, R, alfa) {
+  if (alfa <= .01) return;
+  const rot = reducido ? .6 : t * .00025;
+  const sep = .03 + abierto * .32;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  // halo y proyector
+  const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.6);
+  halo.addColorStop(0, `rgba(125,255,46,${.16 * alfa})`); halo.addColorStop(1, 'rgba(125,255,46,0)');
+  ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy, R * 1.6, 0, Math.PI * 2); ctx.fill();
+  const py = cy + R * 1.05;
+  for (let k = 0; k < 3; k++) {
+    ctx.strokeStyle = `rgba(125,255,46,${(.35 - k * .1) * alfa})`; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.ellipse(cx, py, R * (.7 + k * .22), R * (.12 + k * .04), 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  const cono = ctx.createLinearGradient(0, py, 0, cy - R);
+  cono.addColorStop(0, `rgba(125,255,46,${.12 * alfa})`); cono.addColorStop(1, 'rgba(125,255,46,0)');
+  ctx.fillStyle = cono; ctx.beginPath(); ctx.moveTo(cx - R * .7, py); ctx.lineTo(cx - R * 1.2, cy - R); ctx.lineTo(cx + R * 1.2, cy - R); ctx.lineTo(cx + R * .7, py); ctx.fill();
+
+  // puntos
+  const barrido = ((t * .0004) % 1.6) - .8; // línea de escaneo
+  for (const p of PUNTOS) {
+    const q = proyectar(p, rot, sep, R, cx, cy);
+    const prof = (1.2 - q.z) / 2.2;
+    const enBarrido = Math.abs(p.y - barrido) < .05 ? 1 : 0;
+    const brillo = (.25 + prof * .6 + enBarrido * .8) * alfa * (.75 + .25 * Math.sin(t * .003 + p.b * 20));
+    const col = p.tipo ? '200,255,40' : (p.lado < 0 ? '125,255,46' : '57,255,20');
+    ctx.fillStyle = `rgba(${col},${Math.min(1, brillo)})`;
+    const r = (p.tipo ? .9 : 1.1) * q.persp * (R / 120);
+    ctx.fillRect(q.x - r / 2, q.y - r / 2, r, r);
+  }
+  // sinapsis
+  if (!reducido && Math.random() < .35) nuevaSinapsis();
+  ctx.lineWidth = 1;
+  sinapsis = sinapsis.filter(s => (s.t += s.v) < 1);
+  for (const s of sinapsis) {
+    const a = proyectar(s.a, rot, sep, R, cx, cy), b = proyectar(s.b, rot, sep, R, cx, cy);
+    const k = Math.sin(s.t * Math.PI);
+    ctx.strokeStyle = `rgba(220,255,170,${.55 * k * alfa})`;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.fillStyle = `rgba(255,255,255,${k * alfa})`;
+    ctx.fillRect(a.x + (b.x - a.x) * s.t - 1.2, a.y + (b.y - a.y) * s.t - 1.2, 2.4, 2.4);
+  }
+  // núcleo de luz cuando se abre
+  if (abierto > .02) {
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * .5 * abierto);
+    g.addColorStop(0, `rgba(230,255,200,${.5 * abierto * alfa})`); g.addColorStop(1, 'rgba(125,255,46,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * .5 * abierto, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+// ================== flechas ==================
+function flecha(x1, y1, x2, y2, color, alfa, t, desfase) {
+  const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy);
+  if (d < 60) return;
+  const ux = dx / d, uy = dy / d;
+  const ini = 40, fin = 32;
+  const ax = x1 + ux * ini, ay = y1 + uy * ini, bx = x2 - ux * fin, by = y2 - uy * fin;
+  // curva suave
+  const mx = (ax + bx) / 2 - uy * d * .08, my = (ay + by) / 2 + ux * d * .08;
+  ctx.save();
+  ctx.globalAlpha = alfa;
+  const g = ctx.createLinearGradient(ax, ay, bx, by);
+  g.addColorStop(0, 'rgba(125,255,46,.15)'); g.addColorStop(1, color);
+  ctx.strokeStyle = g; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(mx, my, bx, by); ctx.stroke();
+  // pulso que viaja
+  if (!reducido) {
+    const s = ((t * .0006 + desfase) % 1);
+    const px = (1 - s) ** 2 * ax + 2 * (1 - s) * s * mx + s * s * bx, py = (1 - s) ** 2 * ay + 2 * (1 - s) * s * my + s * s * by;
+    ctx.fillStyle = color; ctx.shadowColor = color; ctx.shadowBlur = 8;
+    ctx.beginPath(); ctx.arc(px, py, 2, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+  }
+  // punta
+  const tx = bx - mx, ty = by - my, tl = Math.hypot(tx, ty) || 1, vx = tx / tl, vy = ty / tl;
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx - vx * 9 - vy * 5, by - vy * 9 + vx * 5); ctx.lineTo(bx - vx * 9 + vy * 5, by - vy * 9 - vx * 5); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+// ================== bucle ==================
+function marco(t) {
+  reloj = t;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  if (nebulosa) ctx.drawImage(nebulosa, 0, 0, W, H);
+  // estrellas con un poco de deriva
+  for (const e of estrellas) {
+    const tw = .55 + .45 * Math.sin(t * .001 * e.v + e.f);
+    const x = reducido ? e.x : (e.x + t * .004 * (e.z + .1)) % W;
+    ctx.fillStyle = `rgba(${e.tono},${(.3 + e.z * .7) * tw})`;
+    const r = e.r * (.6 + e.z);
+    ctx.fillRect(x, e.y, r, r);
+  }
+
+  abierto += (aperturaObj - abierto) * (reducido ? 1 : .06);
+  const c = centroPantalla();
+  const enRaiz = !actual || actual.tipo === 'raiz';
+  const base = Math.min(W, H);
+  const Robj = enRaiz ? base * (aperturaObj ? .15 : .27) : base * .1;
+  brain.R += (Robj - brain.R) * .08;
+  brain.alfa += ((enRaiz ? 1 : .18) - brain.alfa) * .08;
+  dibujarCerebro(t, c.x, c.y - (enRaiz ? 0 : 0), brain.R, brain.alfa);
+
+  // nodos
+  const centro = enRaiz ? c : null;
+  for (const [id, v] of vivos) {
+    const k = reducido ? 1 : .14;
+    v.x += (v.tx - v.x) * k; v.y += (v.ty - v.y) * k; v.a += (v.ta - v.a) * (reducido ? 1 : .12);
+    if (v.morir && v.a < .03) { v.el.remove(); vivos.delete(id); continue; }
+    v.el.style.transform = `translate(${v.x}px, ${v.y}px)`;
+    v.el.style.opacity = v.a.toFixed(3);
+    v.el.style.pointerEvents = v.ta > .5 ? 'auto' : 'none';
+  }
+  // flechas desde el centro (o desde el cerebro) a cada hijo
+  const origen = enRaiz ? c : (vivos.get(actual.id) || c);
+  for (const v of vivos.values()) {
+    if (v.centro || v.morir) continue;
+    flecha(origen.x, origen.y, v.x, v.y, getColor(v), Math.min(v.a, 1) * .9, t, (v.orden || 0) * .13);
+  }
+  requestAnimationFrame(marco);
+}
+const brain = { R: 0, alfa: 1 };
+function getColor(v) { return v.el.style.getPropertyValue('--c') || '#7dff2e'; }
+
+// tocar el cerebro
+lienzo.addEventListener('click', ev => {
+  if (!DATOS) return;
+  const c = centroPantalla();
+  const enRaiz = actual?.tipo === 'raiz';
+  const d = Math.hypot(ev.clientX - c.x, ev.clientY - c.y);
+  if (enRaiz && d < brain.R * 1.3) {
+    aperturaObj = aperturaObj ? 0 : 1;
+    enfocar(DATOS.raiz, false);
+  }
+});
+
+function medir() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = innerWidth; H = innerHeight;
+  lienzo.width = W * DPR; lienzo.height = H * DPR;
+  crearEstrellas(); crearNebulosa();
+  if (actual) enfocar(actual, false, pagina);
+}
+let tMedir; addEventListener('resize', () => { clearTimeout(tMedir); tMedir = setTimeout(medir, 120); });
+medir();
+brain.R = Math.min(W, H) * .27;
+requestAnimationFrame(marco);
+arrancar();
+})();
+</script>
+</body>
+</html>
