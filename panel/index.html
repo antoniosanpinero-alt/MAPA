@@ -691,7 +691,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) carg
 // ---------- Agenda: Google Calendar ----------
 // El ID de cliente NO es secreto: solo dice a Google "esta web es Mimir". El permiso lo das tú al pulsar Conectar.
 // La llave que devuelve Google dura 1 hora y se guarda solo en esta pestaña (nunca en GitHub).
-const GOOGLE_CLIENT_ID = '';
+const GOOGLE_CLIENT_ID = '19542755817-kqijsumq3rkhs2d784n0mn05m8mlqsrc.apps.googleusercontent.com';
 const CAL = 'https://www.googleapis.com/calendar/v3/calendars/primary/events';
 let GTOKEN = sessionStorage.getItem('mimir-gtoken') || '', GEXP = Number(sessionStorage.getItem('mimir-gexp') || 0);
 const calListo = () => GTOKEN && Date.now() < GEXP;
