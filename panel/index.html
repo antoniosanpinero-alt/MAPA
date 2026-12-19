@@ -77,6 +77,9 @@
   #pedir .mic.escuchando { background: var(--verde); color: #041004; }
   #encargos { margin-top: 12px; padding: 12px; border-radius: 14px; border: 1px solid var(--borde); background: rgba(125,255,46,.03); }
   #encargos .encabezado { display: flex; align-items: center; font-size: 13px; color: var(--tenue); margin-bottom: 8px; }
+  .respuesta { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(125,255,46,.05); border-left: 2px solid var(--verde);
+    white-space: pre-wrap; font-size: 14px; line-height: 1.5; color: var(--texto); cursor: pointer; }
+  .respuesta.plegada { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   #formLlave { margin-top: 12px; font-size: 13px; color: var(--tenue); }
   #formLlave p { margin: 0 0 8px; }
   #formLlave .fila { display: flex; gap: 8px; }
@@ -461,7 +464,8 @@ async function enviarAClaude(peticion) {
       const titulo = 'Mimir: ' + (peticion.length > 70 ? peticion.slice(0, 69) + '…' : peticion);
       const r = await gh('/issues', { method: 'POST', body: JSON.stringify({ title: titulo,
         body: `@claude ${peticion}\n\n---\n${contexto()}\n\n_Enviado desde el centro de mando._` }) });
-      avisar(`Encargo #${r.number} enviado. Mimir se pone a trabajar en ~1 min; aquí verás cómo va.`);
+      if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
+      avisar(`Encargo #${r.number} enviado. Mimir tarda ~1 min. Puedes irte: te aviso aquí cuando termine.`);
       hablar('Recibido. Me pongo con ello.', true, 'recibido');
       cargarEncargos();
     } catch (e) { avisar('No pude enviar el encargo: ' + e.message); }
@@ -490,6 +494,33 @@ async function gh(ruta, opciones = {}) {
   if (!r.ok) throw new Error('GitHub respondió ' + r.status);
   return r.json();
 }
+const RESPUESTAS = new Map();   // nº de encargo → texto de la respuesta
+const AVISADOS = new Set(JSON.parse(localStorage.getItem('mimir-avisados') || '[]'));
+let PRIMERA_CARGA = true;
+function limpiarRespuesta(t) {
+  t = String(t || '');
+  if (t.includes('---')) t = t.split('---').slice(1).join('---');
+  return t.replace(/```[\s\S]*?```/g, '').replace(/<[^>]+>/g, '').replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/^\s*[-*]\s*\[[ xX]\]\s*/gm, '• ').replace(/[`*_#>|]/g, '').replace(/\n{3,}/g, '\n\n').trim();
+}
+async function respuestaDe(i) {
+  const cs = await gh(`/issues/${i.number}/comments?per_page=100`);
+  const bot = cs.filter(c => c.user && c.user.type === 'Bot').pop();
+  if (!bot) return null;
+  const terminado = /finished|terminad|completed|error/i.test(bot.body.split('\n').slice(0, 3).join(' '));
+  return { texto: limpiarRespuesta(bot.body), terminado };
+}
+function avisarListo(i) {
+  if (AVISADOS.has(i.number)) return;
+  AVISADOS.add(i.number); localStorage.setItem('mimir-avisados', JSON.stringify([...AVISADOS].slice(-50)));
+  if (PRIMERA_CARGA) return;   // lo que ya estaba hecho al abrir el panel no se anuncia
+  const t = i.title.replace(/^Mimir:\s*/, '');
+  hablar('Tu encargo está listo.', true, 'listo');
+  avisar('✅ Encargo listo: ' + t);
+  if ('Notification' in window && Notification.permission === 'granted') {
+    try { new Notification('Mimir: encargo listo', { body: t, icon: '../icono-192.png' }); } catch {}
+  }
+}
 async function cargarEncargos() {
   if (!llave()) return;
   $('#encargos').classList.remove('oculto');
@@ -497,14 +528,24 @@ async function cargarEncargos() {
   try {
     const todos = await gh('/issues?state=all&per_page=30&sort=created&direction=desc');
     const mios = todos.filter(i => !i.pull_request && /^Mimir:/.test(i.title)).slice(0, 5);
+    const resp = await Promise.all(mios.map(i => i.comments ? respuestaDe(i).catch(() => null) : null));
     ul.textContent = '';
     if (!mios.length) { ul.append(el('li', { className: 'vacio', textContent: 'Aún no le has mandado nada. Dicta o escribe arriba y pulsa Enviar.' })); return; }
-    for (const i of mios) {
-      const cerrado = i.state === 'closed';
-      const situacion = cerrado ? chip('cerrado', 'verde') : i.comments ? chip('Mimir ha respondido', 'verde') : chip('trabajando…', 'ambar');
-      ul.append(el('li', {}, el('a', { className: 't', href: i.html_url, target: '_blank', rel: 'noopener', textContent: i.title.replace(/^Mimir:\s*/, '') }),
-        meta(chip('#' + i.number), situacion, haceCuanto(i.updated_at), i.comments ? escuchar(i.number) : null)));
-    }
+    mios.forEach((i, k) => {
+      const r = resp[k], listo = i.state === 'closed' || (r && r.terminado);
+      const situacion = listo ? chip('listo', 'verde') : chip('trabajando…', 'ambar');
+      const li = el('li', {}, el('span', { className: 't', textContent: i.title.replace(/^Mimir:\s*/, '') }),
+        meta(chip('#' + i.number), situacion, haceCuanto(i.updated_at), listo ? escuchar(i.number) : null,
+          el('a', { className: 'pedirle', href: i.html_url, target: '_blank', rel: 'noopener', textContent: 'GitHub ↗' })));
+      if (r && r.texto) {
+        const caja = el('div', { className: 'respuesta' + (k === 0 ? '' : ' plegada'), textContent: r.texto });
+        caja.addEventListener('click', () => caja.classList.toggle('plegada'));
+        li.append(caja);
+      }
+      ul.append(li);
+      if (listo) avisarListo(i);
+    });
+    PRIMERA_CARGA = false;
   } catch (e) { ul.textContent = ''; ul.append(el('li', { className: 'vacio', textContent: 'No pude leer tus encargos: ' + e.message })); }
 }
 function escuchar(n) {
@@ -531,7 +572,8 @@ $('#formLlave').addEventListener('submit', async ev => {
   catch (e) { localStorage.removeItem('jarvis-llave'); avisar('Esa llave no sirve: ' + e.message); }
 });
 $('#refrescar').addEventListener('click', cargarEncargos);
-setInterval(() => { if (!document.hidden) cargarEncargos(); }, 45000);
+setInterval(() => { if (!document.hidden) cargarEncargos(); }, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) cargarEncargos(); });
 
 // ---------- la bola (orbe) ----------
 function estado(t) { $('#orbeEstado').textContent = t; }
