@@ -431,6 +431,7 @@ function estado(t) { $('#orbeEstado').textContent = t; }
   addEventListener('resize', medir); medir();
   let t0 = performance.now(), energia = 0;
   function cuadro(now) {
+    if (cv.clientWidth && cv.clientWidth !== W) medir();
     const t = (now - t0) / 1000;
     const objetivo = HABLANDO ? .55 + .45 * Math.abs(Math.sin(t * 9) * Math.sin(t * 3.3)) : ESCUCHANDO ? .5 + .2 * Math.sin(t * 6) : .12;
     energia += (objetivo - energia) * .12;
