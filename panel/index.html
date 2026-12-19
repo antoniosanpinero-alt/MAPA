@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Centro de mando · Jarvis</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icono-192.png">
+<link rel="apple-touch-icon" href="../icono-192.png">
+<style>
+  :root {
+    --fondo: #000; --panel: rgba(14, 22, 14, .72); --borde: rgba(125, 255, 46, .16); --borde-fuerte: rgba(125, 255, 46, .45);
+    --texto: #e9f5e4; --tenue: #8fa58a; --verde: #7dff2e; --verde2: #39ff14; --ambar: #ffc247; --rojo: #ff6b7d;
+    --seguro-arriba: env(safe-area-inset-top, 0px); --seguro-abajo: env(safe-area-inset-bottom, 0px);
+    --radio: 18px;
+  }
+  * { box-sizing: border-box; }
+  html, body { overflow-x: hidden; margin: 0; background: var(--fondo); color: var(--texto); -webkit-tap-highlight-color: transparent; }
+  body { font: 15px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; min-height: 100dvh;
+    background: radial-gradient(1200px 600px at 50% -200px, rgba(125,255,46,.10), transparent 70%), #000; }
+  button, input { font: inherit; color: inherit; }
+  a { color: inherit; }
+  .oculto { display: none !important; }
+
+  /* ---------- candado ---------- */
+  #candado { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px; background: #000; transition: opacity .4s; }
+  #candado.fuera { opacity: 0; pointer-events: none; }
+  #candado form { width: min(360px, 100%); text-align: center; }
+  #candado h1 { font-size: 22px; margin: 18px 0 6px; }
+  #candado p { color: var(--tenue); margin: 0 0 18px; font-size: 14px; }
+  #candado input[type=password] { width: 100%; height: 48px; border-radius: 24px; border: 1px solid var(--borde); background: #0a110a;
+    padding: 0 18px; font-size: 16px; outline: none; text-align: center; }
+  #candado input[type=password]:focus { border-color: var(--borde-fuerte); }
+  #candado button { margin-top: 12px; width: 100%; height: 48px; border-radius: 24px; border: 0; cursor: pointer; font-weight: 600; background: var(--verde); color: #041004; }
+  #candado label { display: flex; gap: 8px; justify-content: center; align-items: center; margin-top: 12px; color: var(--tenue); font-size: 13px; }
+  #candado .error { color: var(--rojo); min-height: 20px; margin-top: 10px; font-size: 13px; }
+  .orbeMini { width: 84px; height: 84px; margin: 0 auto; border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #d8ffbf 0, var(--verde) 18%, #0d3a06 55%, #000 72%); box-shadow: 0 0 40px rgba(125,255,46,.45); }
+
+  /* ---------- estructura ---------- */
+  #app { max-width: 1180px; margin: 0 auto; padding: calc(14px + var(--seguro-arriba)) 16px calc(96px + var(--seguro-abajo)); }
+  header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  header .marca { font-weight: 700; letter-spacing: .02em; }
+  header .marca span { color: var(--verde); }
+  header .sello { margin-left: auto; font-size: 12px; color: var(--tenue); text-align: right; }
+  .tarjeta { background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); padding: 16px;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .tarjeta h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .12em; color: var(--tenue); margin: 0 0 12px; font-weight: 600;
+    display: flex; align-items: center; gap: 8px; }
+  .tarjeta h2 .cuenta { margin-left: auto; color: var(--verde); font-variant-numeric: tabular-nums; letter-spacing: 0; font-size: 13px; }
+
+  /* ---------- Jarvis ---------- */
+  #jarvis { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: center; margin: 6px 0 14px; }
+  #orbeCaja { position: relative; width: min(260px, 62vw); aspect-ratio: 1; margin: 0 auto; cursor: pointer; }
+  #orbe { width: 100%; height: 100%; display: block; }
+  #orbeEstado { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); font-size: 11px; letter-spacing: .2em;
+    text-transform: uppercase; color: var(--verde); text-shadow: 0 0 10px rgba(125,255,46,.8); white-space: nowrap; }
+  #jarvis > *, .vista > *, #marcadores > * { min-width: 0; }
+  #saludo h1 { font-size: clamp(22px, 5vw, 32px); margin: 0 0 6px; line-height: 1.15; }
+  #saludo p { margin: 0; color: var(--tenue); font-size: 15px; }
+  #saludo p b { color: var(--texto); font-weight: 600; }
+  .acciones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .boton { height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid var(--borde-fuerte); background: rgba(125,255,46,.07);
+    cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; text-decoration: none; transition: background .15s, transform .1s; }
+  .boton:hover { background: rgba(125,255,46,.14); }
+  .boton:active { transform: scale(.97); }
+  .boton.lleno { background: var(--verde); color: #041004; border-color: var(--verde); font-weight: 600; }
+  #pedir { display: flex; gap: 8px; margin-top: 12px; }
+  #pedir input { flex: 1; min-width: 0; height: 44px; border-radius: 22px; border: 1px solid var(--borde); background: #070c07; padding: 0 16px; font-size: 16px; outline: none; }
+  #pedir input:focus { border-color: var(--borde-fuerte); }
+  #pedir .mic { width: 44px; padding: 0; justify-content: center; flex: none; }
+  #pedir .boton.lleno { flex: none; padding: 0 14px; }
+  #pedir .mic.escuchando { background: var(--verde); color: #041004; }
+  #aviso { min-height: 18px; font-size: 13px; color: var(--verde); margin-top: 8px; }
+
+  /* ---------- marcadores ---------- */
+  #marcadores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .marcador { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 14px 8px; }
+  .marcador .grande { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+  .marcador .peq { font-size: 12px; color: var(--tenue); margin-top: 6px; }
+  .anillo { width: 64px; height: 64px; }
+  .anillo circle { fill: none; stroke-width: 7; }
+  .anillo .pista { stroke: rgba(125,255,46,.12); }
+  .anillo .valor { stroke: var(--verde); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1); filter: drop-shadow(0 0 4px rgba(125,255,46,.6)); }
+  .anillo text { fill: var(--texto); font-size: 17px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+  .barras { display: flex; align-items: flex-end; gap: 3px; height: 40px; width: 100%; max-width: 140px; }
+  .barras i { flex: 1; background: rgba(125,255,46,.18); border-radius: 2px; min-height: 3px; }
+  .barras i.hoy { background: var(--verde); }
+
+  /* ---------- pestañas ---------- */
+  nav#pestanas { position: fixed; left: 50%; bottom: calc(12px + var(--seguro-abajo)); transform: translateX(-50%); z-index: 20;
+    display: flex; gap: 4px; padding: 5px; border-radius: 26px; background: rgba(8,14,8,.86); border: 1px solid var(--borde);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+  nav#pestanas button, nav#pestanas a { height: 40px; padding: 0 12px; border-radius: 20px; border: 0; background: none; cursor: pointer; white-space: nowrap;
+    font-size: 14px; color: var(--tenue); text-decoration: none; display: inline-flex; align-items: center; }
+  nav#pestanas .activa { background: var(--verde); color: #041004; font-weight: 600; }
+  .vista { display: grid; gap: 14px; grid-template-columns: 1fr; }
+
+  /* ---------- listas ---------- */
+  ul.lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  ul.lista li { padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.025); border: 1px solid rgba(125,255,46,.07); }
+  ul.lista li .t { display: block; }
+  ul.lista li .m { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; font-size: 12px; color: var(--tenue); align-items: center; }
+  ul.lista li a.t { text-decoration: none; }
+  ul.lista li a.t:hover { text-decoration: underline; }
+  .chip { display: inline-block; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--borde); font-size: 11.5px; color: var(--texto); }
+  .chip.verde { border-color: var(--borde-fuerte); color: var(--verde); }
+  .chip.ambar { border-color: rgba(255,194,71,.4); color: var(--ambar); }
+  .chip.rojo { border-color: rgba(255,107,125,.45); color: var(--rojo); }
+  .vacio { color: var(--tenue); font-size: 14px; padding: 6px 2px; }
+  .mas { margin-top: 10px; font-size: 13px; color: var(--verde); background: none; border: 0; cursor: pointer; padding: 4px 0; }
+  .pedirle { margin-left: auto; font-size: 12px; color: var(--verde); background: none; border: 0; cursor: pointer; padding: 2px 0; }
+  .recortado { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+  @media (min-width: 760px) {
+    #jarvis { grid-template-columns: 300px 1fr; gap: 28px; }
+    #orbeCaja { width: 280px; }
+    .vista.tres { grid-template-columns: repeat(3, 1fr); align-items: start; }
+    .vista.dos { grid-template-columns: repeat(2, 1fr); align-items: start; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div id="candado">
+  <form id="formClave" autocomplete="off">
+    <div class="orbeMini" aria-hidden="true"></div>
+    <h1>Centro de mando</h1>
+    <p>Es la misma contraseña que la del mapa "Tu cerebro".</p>
+    <input id="clave" type="password" placeholder="Contraseña" aria-label="Contraseña" autocomplete="current-password">
+    <button type="submit">Abrir</button>
+    <label><input id="recordar" type="checkbox" checked> Recordar en este dispositivo</label>
+    <div class="error" id="errorClave" role="alert"></div>
+  </form>
+</div>
+
+<div id="app" class="oculto">
+  <header>
+    <div class="marca">Exprezzion · <span>Centro de mando</span></div>
+    <div class="sello" id="sello"></div>
+  </header>
+
+  <section id="jarvis">
+    <div id="orbeCaja" title="Toca para que te lea el día">
+      <canvas id="orbe" aria-label="Jarvis"></canvas>
+      <div id="orbeEstado">en espera</div>
+    </div>
+    <div id="saludo">
+      <h1 id="saludoTitulo"></h1>
+      <p id="resumen"></p>
+      <div class="acciones">
+        <button class="boton lleno" id="leer" type="button">🔊 Léeme el día</button>
+        <a class="boton" id="abrirClaude" target="_blank" rel="noopener">Abrir Claude</a>
+      </div>
+      <form id="pedir">
+        <input id="pregunta" type="text" placeholder="Pídeme algo… (ej. qué hago hoy primero)" aria-label="Pídeme algo" enterkeyhint="send">
+        <button class="boton mic" id="mic" type="button" title="Háblale" aria-label="Dictar">🎙</button>
+        <button class="boton lleno" type="submit">Enviar</button>
+      </form>
+      <div id="aviso" role="status"></div>
+    </div>
+  </section>
+
+  <section id="marcadores">
+    <div class="tarjeta marcador">
+      <svg class="anillo" viewBox="0 0 64 64" aria-hidden="true"><circle class="pista" cx="32" cy="32" r="27"/><circle class="valor" id="anilloValor" cx="32" cy="32" r="27"/><text x="32" y="32" id="anilloTexto"></text></svg>
+      <div class="peq" id="faseTexto"></div>
+    </div>
+    <div class="tarjeta marcador">
+      <div class="grande" id="racha">–</div>
+      <div class="peq">días seguidos<br>con avances</div>
+    </div>
+    <div class="tarjeta marcador">
+      <div class="barras" id="barras" aria-hidden="true"></div>
+      <div class="peq" id="cambios7"></div>
+    </div>
+  </section>
+
+  <main>
+    <section class="vista tres" data-vista="hoy">
+      <div class="tarjeta"><h2>🌙 Claude, últimas 24 h <span class="cuenta" id="nAnoche"></span></h2><ul class="lista" id="anoche"></ul></div>
+      <div class="tarjeta"><h2>🧭 Decides tú <span class="cuenta" id="nDecides"></span></h2><ul class="lista" id="decides"></ul></div>
+      <div class="tarjeta"><h2>⛔ Bloqueado o esperando <span class="cuenta" id="nBloq"></span></h2><ul class="lista" id="bloqueado"></ul></div>
+    </section>
+    <section class="vista dos oculto" data-vista="motores">
+      <div class="tarjeta"><h2>⚙️ Lista de motores <span class="cuenta" id="nMotores"></span></h2><ul class="lista" id="motores"></ul></div>
+      <div class="tarjeta"><h2>📦 Repos de motores</h2><ul class="lista" id="repos"></ul></div>
+    </section>
+    <section class="vista dos oculto" data-vista="tablero">
+      <div class="tarjeta"><h2>🔧 En curso <span class="cuenta" id="nCurso"></span></h2><ul class="lista" id="enCurso"></ul></div>
+      <div class="tarjeta"><h2>🔀 Pull requests abiertos <span class="cuenta" id="nPrs"></span></h2><ul class="lista" id="prs"></ul>
+        <h2 style="margin-top:18px">✅ Hecho hace poco</h2><ul class="lista" id="hechas"></ul></div>
+    </section>
+  </main>
+</div>
+
+<nav id="pestanas" class="oculto" aria-label="Secciones">
+  <button type="button" class="activa" data-ir="hoy">Hoy</button>
+  <button type="button" data-ir="motores">Motores</button>
+  <button type="button" data-ir="tablero">Tablero</button>
+  <a href="../">Cerebro ↗</a>
+</nav>
+
+<script>
+'use strict';
+// ===== Ajuste para la Fase 2 (chat de verdad). Vacío = modo gratis: Jarvis prepara el encargo y abre Claude.
+// Cuando exista el Worker con Claude Haiku, poner aquí su dirección (la clave de pago NUNCA va en esta página).
+const JARVIS_API = '';
+
+const $ = s => document.querySelector(s);
+const el = (tag, props = {}, ...hijos) => { const e = document.createElement(tag); Object.assign(e, props); hijos.forEach(h => h != null && e.append(h)); return e; };
+let D = null;          // datos del panel
+let HABLANDO = false, ESCUCHANDO = false;
+
+// ---------- utilidades ----------
+function haceCuanto(iso) {
+  const s = (Date.now() - Date.parse(iso)) / 1000;
+  if (!isFinite(s)) return '';
+  if (s < 90) return 'hace un momento';
+  if (s < 3600) return `hace ${Math.round(s / 60)} min`;
+  if (s < 86400) return `hace ${Math.round(s / 3600)} h`;
+  const d = Math.round(s / 86400); return d === 1 ? 'ayer' : `hace ${d} días`;
+}
+const horaMadrid = iso => new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+const corto = (t, n = 90) => { t = String(t || ''); const p = t.split(/[.:](?:\s|$)/)[0]; return (p.length > n ? p.slice(0, n - 1) + '…' : p); };
+function avisar(t) { $('#aviso').textContent = t; clearTimeout(avisar.t); avisar.t = setTimeout(() => $('#aviso').textContent = '', 6000); }
+
+// ---------- descifrado (igual que el mapa) ----------
+const deB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function descifrar(p, clave) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(clave), 'PBKDF2', false, ['deriveKey']);
+  const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: deB64(p.sal), iterations: p.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deB64(p.iv) }, k, deB64(p.datos))));
+}
+async function cargar() {
+  for (const f of ['../datos.enc.json', 'datos.enc.json']) {
+    try { const r = await fetch(f + '?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) return await r.json(); } catch {}
+  }
+  throw new Error('No encuentro los datos. ¿Está publicado el mapa?');
+}
+async function arrancar() {
+  let paquete;
+  try { paquete = await cargar(); } catch (e) { $('#errorClave').textContent = e.message; return; }
+  if (!paquete.cifrado) return listo(paquete);
+  const guardada = localStorage.getItem('mapa-clave');
+  if (guardada) { try { return listo(await descifrar(paquete, guardada)); } catch { localStorage.removeItem('mapa-clave'); } }
+  $('#formClave').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const clave = $('#clave').value; $('#errorClave').textContent = 'Abriendo…';
+    try { const d = await descifrar(paquete, clave); if ($('#recordar').checked) localStorage.setItem('mapa-clave', clave); listo(d); }
+    catch { $('#errorClave').textContent = 'Contraseña incorrecta'; }
+  });
+  $('#clave').focus();
+}
+
+// ---------- pintar ----------
+function listo(datos) {
+  if (!datos.panel) { $('#errorClave').textContent = 'Los datos aún no traen el panel. Espera a la próxima actualización del robot.'; return; }
+  D = datos.panel; D.generado = datos.generado;
+  $('#candado').classList.add('fuera');
+  $('#app').classList.remove('oculto'); $('#pestanas').classList.remove('oculto');
+  $('#sello').textContent = 'Datos ' + haceCuanto(datos.generado);
+  $('#abrirClaude').href = (D.enlaces && D.enlaces.claude) || 'https://claude.ai/new';
+
+  const h = Number(new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', hour: 'numeric', hour12: false }).format(new Date()));
+  $('#saludoTitulo').textContent = (h < 6 ? 'Buenas noches' : h < 14 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches') + ', Antonio';
+  const r = $('#resumen'); r.textContent = '';
+  r.append('En las últimas 24 h hubo ', el('b', { textContent: plural(D.anoche.length, 'cambio', 'cambios') }),
+    '. Tienes ', el('b', { textContent: plural(D.decides.length + D.prs.length, 'cosa', 'cosas') }), ' por decidir o revisar y ',
+    el('b', { textContent: plural(D.bloqueado.length, 'tema', 'temas') }), ' bloqueados o esperando.');
+
+  // marcadores
+  const pct = Math.round((D.progresoFase || 0) * 100), C = 2 * Math.PI * 27;
+  const v = $('#anilloValor'); v.style.strokeDasharray = C; v.style.strokeDashoffset = C;
+  requestAnimationFrame(() => requestAnimationFrame(() => v.style.strokeDashoffset = C * (1 - pct / 100)));
+  $('#anilloTexto').textContent = pct + '%';
+  $('#faseTexto').textContent = `Fase ${D.fase ? D.fase.split(' (')[0] : ''} · ${D.tareasHechas}/${D.tareasTotal} tareas`;
+  $('#racha').textContent = D.racha;
+  const max = Math.max(1, ...D.actividad.map(a => a.cambios));
+  const b = $('#barras'); b.textContent = '';
+  D.actividad.forEach((a, i) => { const x = el('i'); x.style.height = Math.max(6, a.cambios / max * 100) + '%'; x.title = `${a.dia}: ${a.cambios}`; if (i === D.actividad.length - 1) x.className = 'hoy'; b.append(x); });
+  $('#cambios7').textContent = `${D.cambios7} cambios en 7 días`;
+
+  // listas
+  lista('#anoche', D.anoche, c => [el('a', { className: 't', href: c.url, target: '_blank', rel: 'noopener', textContent: c.msg }),
+      meta(chip(c.repo, 'verde'), horaMadrid(c.fecha), c.autor)], 'Nada en las últimas 24 h.', 6);
+  const decide = D.prs.map(p => ({ pr: p })).concat(D.decides.map(t => ({ t })));
+  lista('#decides', decide, x => x.pr
+      ? [el('a', { className: 't', href: x.pr.url, target: '_blank', rel: 'noopener', textContent: x.pr.titulo }),
+         meta(chip('PR ' + x.pr.repo + ' #' + x.pr.numero, 'ambar'), x.pr.borrador ? 'borrador' : 'listo', haceCuanto(x.pr.actualizado))]
+      : [el('span', { className: 't recortado', textContent: x.t.texto }),
+         meta(x.t.prioridad && chip(x.t.prioridad, x.t.prioridad === 'P1' ? 'rojo' : ''), x.t.tiempo && chip('⏱ ' + x.t.tiempo), pedirle(x.t.texto))],
+    'Nada pendiente de ti. 🎉', 6);
+  lista('#bloqueado', D.bloqueado, t => [el('span', { className: 't recortado', textContent: t.texto }),
+      meta(chip(t.quien || '¿quién?'), t.fecha, t.motivo && chip('esperando', 'ambar'), pedirle(t.texto))], 'Nada bloqueado.', 6);
+  lista('#motores', D.motores, m => [el('span', { className: 't', textContent: m.nombre }),
+      meta(chip(m.hecho ? 'hecho' : m.esperando ? 'esperando' : /pendiente/i.test(m.estado) ? 'pendiente' : 'en marcha', m.hecho ? 'verde' : m.esperando ? 'ambar' : ''),
+        (r => r ? el('span', { textContent: r.length > 120 ? r.slice(0, 119) + '…' : r }) : null)(m.estado.replace(/^(hecho|esperando|pendiente)\b[:.]?\s*/i, '').trim()))], 'La lista de motores está vacía.');
+  lista('#repos', D.repos, r => [el('a', { className: 't', href: r.url, target: '_blank', rel: 'noopener', textContent: r.nombre }),
+      meta(r.ultimoCambio && haceCuanto(r.ultimoCambio), el('span', { textContent: corto(r.ultimoMensaje, 70) }))], 'Sin repos.');
+  lista('#enCurso', D.enCurso, t => [el('span', { className: 't recortado', textContent: t.texto }), meta(chip(t.quien), t.fecha, pedirle(t.texto))], 'Nada en curso.');
+  lista('#prs', D.prs, p => [el('a', { className: 't', href: p.url, target: '_blank', rel: 'noopener', textContent: p.titulo }),
+      meta(chip(p.repo + ' #' + p.numero), p.borrador ? 'borrador' : 'listo', haceCuanto(p.actualizado))], 'No hay pull requests abiertos.');
+  lista('#hechas', D.hechasRecientes, t => [el('span', { className: 't recortado', textContent: t.texto }), meta(t.fecha, chip(t.quien))], 'Aún nada.');
+  $('#nAnoche').textContent = D.anoche.length; $('#nDecides').textContent = decide.length; $('#nBloq').textContent = D.bloqueado.length;
+  $('#nMotores').textContent = D.motores.length; $('#nCurso').textContent = D.enCurso.length; $('#nPrs').textContent = D.prs.length;
+}
+const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+const chip = (t, c = '') => t ? el('span', { className: 'chip ' + c, textContent: t }) : null;
+function meta(...cosas) { const m = el('div', { className: 'm' }); cosas.filter(Boolean).forEach(c => m.append(typeof c === 'string' ? el('span', { textContent: c }) : c)); return m; }
+function pedirle(texto) {
+  const b = el('button', { className: 'pedirle', type: 'button', textContent: 'Pídeselo a Claude →' });
+  b.addEventListener('click', () => enviarAClaude(`Ayúdame con esto del TABLERO: "${texto}"`));
+  return b;
+}
+function lista(sel, items, pintar, vacio, limite = 99) {
+  const ul = $(sel); ul.textContent = '';
+  if (!items.length) { ul.append(el('li', { className: 'vacio', textContent: vacio })); return; }
+  items.forEach((it, i) => { const li = el('li'); pintar(it).forEach(x => x && li.append(x)); if (i >= limite) li.classList.add('oculto'); ul.append(li); });
+  if (items.length > limite) {
+    const mas = el('button', { className: 'mas', type: 'button', textContent: `Ver ${items.length - limite} más` });
+    mas.addEventListener('click', () => { ul.querySelectorAll('li.oculto').forEach(li => li.classList.remove('oculto')); mas.remove(); });
+    ul.after(mas);
+  }
+}
+
+// ---------- pestañas ----------
+document.querySelectorAll('#pestanas button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#pestanas button').forEach(x => x.classList.toggle('activa', x === b));
+  document.querySelectorAll('.vista').forEach(v => v.classList.toggle('oculto', v.dataset.vista !== b.dataset.ir));
+  window.scrollTo({ top: document.querySelector('main').offsetTop - 20, behavior: 'smooth' });
+}));
+
+// ---------- Jarvis: voz ----------
+function textoDelDia() {
+  if (!D) return '';
+  const partes = [$('#saludoTitulo').textContent + '.'];
+  partes.push(D.anoche.length ? `En las últimas veinticuatro horas hubo ${D.anoche.length} cambios. Lo último: ${D.anoche.slice(0, 3).map(c => corto(c.msg, 70) + ', en ' + c.repo).join('. ')}.` : 'En las últimas veinticuatro horas no hubo cambios.');
+  if (D.decides.length) partes.push(`Lo primero que decides tú: ${corto(D.decides[0].texto, 120)}.`);
+  if (D.prs.length) partes.push(`Hay ${D.prs.length} pull requests abiertos esperando.`);
+  partes.push(D.bloqueado.length ? `Hay ${D.bloqueado.length} temas bloqueados o esperando. Por ejemplo: ${corto(D.bloqueado[0].texto, 110)}.` : 'No hay nada bloqueado.');
+  partes.push(`Llevas ${D.racha} días seguidos con avances. Vamos.`);
+  return partes.join(' ');
+}
+function leer() {
+  if (!('speechSynthesis' in window)) return avisar('Este navegador no puede leer en voz alta.');
+  if (HABLANDO) { speechSynthesis.cancel(); return; }
+  const u = new SpeechSynthesisUtterance(textoDelDia());
+  u.lang = 'es-ES'; u.rate = 1.03;
+  const voz = speechSynthesis.getVoices().find(v => /^es(-|_)ES/i.test(v.lang)) || speechSynthesis.getVoices().find(v => /^es/i.test(v.lang));
+  if (voz) u.voice = voz;
+  u.onstart = () => { HABLANDO = true; estado('hablando'); $('#leer').textContent = '⏹ Parar'; };
+  u.onend = u.onerror = () => { HABLANDO = false; estado('en espera'); $('#leer').textContent = '🔊 Léeme el día'; };
+  speechSynthesis.speak(u);
+}
+$('#leer').addEventListener('click', leer);
+$('#orbeCaja').addEventListener('click', leer);
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+
+// ---------- Jarvis: dictado ----------
+const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
+let reco = null;
+$('#mic').addEventListener('click', () => {
+  if (!Reco) return avisar('Este navegador no deja dictar. Prueba con Chrome.');
+  if (ESCUCHANDO && reco) { reco.stop(); return; }
+  reco = new Reco(); reco.lang = 'es-ES'; reco.interimResults = true;
+  reco.onstart = () => { ESCUCHANDO = true; $('#mic').classList.add('escuchando'); estado('escuchando'); };
+  reco.onresult = ev => { $('#pregunta').value = [...ev.results].map(r => r[0].transcript).join(' '); };
+  reco.onend = () => { ESCUCHANDO = false; $('#mic').classList.remove('escuchando'); estado('en espera'); if ($('#pregunta').value.trim()) $('#pedir').requestSubmit(); };
+  reco.onerror = e => avisar('No te he oído (' + e.error + ').');
+  reco.start();
+});
+
+// ---------- Jarvis: pedir ----------
+$('#pedir').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const q = $('#pregunta').value.trim();
+  if (!q) return avisar('Escribe o dicta lo que necesitas.');
+  enviarAClaude(q); $('#pregunta').value = '';
+});
+function contexto() {
+  if (!D) return '';
+  return [
+    `Contexto de mi centro de mando (${new Date(D.generado).toLocaleString('es-ES')}):`,
+    `- Fase: ${D.fase} (${Math.round(D.progresoFase * 100)} %).`,
+    `- Claude, últimas 24 h: ${D.anoche.slice(0, 8).map(c => `${c.repo}: ${c.msg}`).join(' | ') || 'nada'}.`,
+    `- Decido yo: ${D.decides.slice(0, 6).map(t => corto(t.texto, 100)).join(' | ') || 'nada'}.`,
+    `- PR abiertos: ${D.prs.map(p => `${p.repo} #${p.numero} ${p.titulo}`).join(' | ') || 'ninguno'}.`,
+    `- Bloqueado/esperando: ${D.bloqueado.map(t => corto(t.texto, 100)).join(' | ') || 'nada'}.`,
+    'Regla: no inventes cifras ni estados; si falta un dato, dilo. Pide mi sí antes de algo que no se pueda deshacer.'
+  ].join('\n');
+}
+async function enviarAClaude(peticion) {
+  const texto = `${peticion}\n\n${contexto()}`;
+  if (JARVIS_API) {   // Fase 2: chat dentro del panel (aún no activo)
+    estado('pensando'); avisar('Pensando…');
+    try {
+      const r = await fetch(JARVIS_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mensaje: texto }) });
+      const j = await r.json(); avisar(''); hablar(j.respuesta || 'No he recibido respuesta.');
+    } catch { avisar('No he podido contactar con Jarvis.'); }
+    estado('en espera'); return;
+  }
+  // Fase 1 (gratis): copia el encargo con el contexto y abre Claude. Nada viaja en la dirección web.
+  let copiado = false;
+  try { await navigator.clipboard.writeText(texto); copiado = true; } catch {}
+  window.open((D.enlaces && D.enlaces.claude) || 'https://claude.ai/new', '_blank', 'noopener');
+  avisar(copiado ? 'Encargo copiado. Pégalo en Claude (mantén pulsado → Pegar).' : 'Abre Claude y escríbele tu encargo (no pude copiarlo).');
+}
+function hablar(t) {
+  if (!('speechSynthesis' in window)) return avisar(t);
+  const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; speechSynthesis.speak(u); avisar(t);
+}
+
+// ---------- la bola (orbe) ----------
+function estado(t) { $('#orbeEstado').textContent = t; }
+(function orbe() {
+  const cv = $('#orbe'), cx = cv.getContext('2d');
+  const reducir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, R = 0, dpr = 1;
+  const N = 420, puntos = [];
+  for (let i = 0; i < N; i++) {        // esfera de Fibonacci: puntos repartidos por igual
+    const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = i * Math.PI * (3 - Math.sqrt(5));
+    puntos.push([Math.cos(th) * r, y, Math.sin(th) * r]);
+  }
+  function medir() { dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; cv.width = cv.height = W * dpr; R = W * .34; }
+  addEventListener('resize', medir); medir();
+  let t0 = performance.now(), energia = 0;
+  function cuadro(now) {
+    const t = (now - t0) / 1000;
+    const objetivo = HABLANDO ? .55 + .45 * Math.abs(Math.sin(t * 9) * Math.sin(t * 3.3)) : ESCUCHANDO ? .5 + .2 * Math.sin(t * 6) : .12;
+    energia += (objetivo - energia) * .12;
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, W);
+    const c = W / 2, rr = R * (1 + energia * .08);
+    // halo
+    const g = cx.createRadialGradient(c, c, rr * .2, c, c, rr * 1.45);
+    g.addColorStop(0, `rgba(125,255,46,${.22 + energia * .25})`); g.addColorStop(.55, 'rgba(57,255,20,.06)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    cx.fillStyle = g; cx.beginPath(); cx.arc(c, c, rr * 1.45, 0, Math.PI * 2); cx.fill();
+    // núcleo
+    const n = cx.createRadialGradient(c - rr * .15, c - rr * .2, 0, c, c, rr * .55);
+    n.addColorStop(0, '#eaffd9'); n.addColorStop(.25, `rgba(125,255,46,${.75 + energia * .25})`); n.addColorStop(1, 'rgba(10,40,4,0)');
+    cx.fillStyle = n; cx.beginPath(); cx.arc(c, c, rr * .55 * (1 + energia * .25), 0, Math.PI * 2); cx.fill();
+    // red de puntos que gira
+    const a = t * .35, b = Math.sin(t * .2) * .4, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+    for (const [x0, y0, z0] of puntos) {
+      const x1 = x0 * ca - z0 * sa, z1 = x0 * sa + z0 * ca;
+      const y1 = y0 * cb - z1 * sb, z2 = y0 * sb + z1 * cb;
+      const ondula = 1 + energia * .12 * Math.sin(y0 * 6 + t * 8);
+      const px = c + x1 * rr * ondula, py = c + y1 * rr * ondula, prof = (z2 + 1) / 2;
+      cx.fillStyle = `rgba(${150 + prof * 100},255,${90 + prof * 120},${.12 + prof * .75})`;
+      cx.beginPath(); cx.arc(px, py, .7 + prof * 1.5, 0, Math.PI * 2); cx.fill();
+    }
+    // anillos
+    cx.strokeStyle = `rgba(125,255,46,${.35 + energia * .4})`; cx.lineWidth = 1.2;
+    for (let k = 0; k < 2; k++) {
+      cx.save(); cx.translate(c, c); cx.rotate(t * (k ? -.25 : .18) + k); cx.scale(1, .28 + k * .1);
+      cx.beginPath(); cx.arc(0, 0, rr * (1.18 + k * .1), 0, Math.PI * 2); cx.stroke(); cx.restore();
+    }
+    if (!reducir) requestAnimationFrame(cuadro);
+  }
+  requestAnimationFrame(cuadro);
+})();
+
+arrancar();
+</script>
+</body>
+</html>
