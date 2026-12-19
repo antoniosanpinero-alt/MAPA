@@ -4,143 +4,187 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0F372B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Centro de mando · Mimir</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../icono-192.png">
 <link rel="apple-touch-icon" href="../icono-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+  /* Paleta de prueba (Antonio, 19 dic): verde botella, hueso, bermellón. Cambiarla aquí cambia toda la web. */
   :root {
-    --fondo: #000; --panel: rgba(14, 22, 14, .72); --borde: rgba(125, 255, 46, .16); --borde-fuerte: rgba(125, 255, 46, .45);
-    --texto: #e9f5e4; --tenue: #8fa58a; --verde: #7dff2e; --verde2: #39ff14; --ambar: #ffc247; --rojo: #ff6b7d;
+    --botella: #0F372B; --botella-hondo: #08241B; --hueso: #EFE7DA; --bermellon: #E8392B; --bermellon-claro: #FF7A66; /* para texto pequeño: el bermellón puro no se lee bien sobre el verde */
+    --tenue: rgba(239, 231, 218, .62); --linea: rgba(239, 231, 218, .14); --linea-fuerte: rgba(239, 231, 218, .38);
+    --panel: rgba(8, 36, 27, .62);
+    --serif: "Instrument Serif", "Times New Roman", serif;
+    --texto: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
     --seguro-arriba: env(safe-area-inset-top, 0px); --seguro-abajo: env(safe-area-inset-bottom, 0px);
-    --radio: 18px;
   }
   * { box-sizing: border-box; }
-  html, body { overflow-x: hidden; margin: 0; background: var(--fondo); color: var(--texto); -webkit-tap-highlight-color: transparent; }
-  body { font: 15px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; min-height: 100dvh;
-    background: radial-gradient(1200px 600px at 50% -200px, rgba(125,255,46,.10), transparent 70%), #000; }
+  html { scroll-behavior: smooth; }
+  html, body { overflow-x: hidden; margin: 0; background: var(--botella-hondo); color: var(--hueso); -webkit-tap-highlight-color: transparent; }
+  body { font: 16px/1.5 var(--texto); min-height: 100dvh; }
   button, input { font: inherit; color: inherit; }
   a { color: inherit; }
   .oculto { display: none !important; }
+  .mono { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+  ::selection { background: var(--bermellon); color: var(--hueso); }
 
   /* ---------- candado ---------- */
-  #candado { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px; background: #000; transition: opacity .4s; }
+  #candado { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px; background: var(--botella); transition: opacity .5s; }
   #candado.fuera { opacity: 0; pointer-events: none; }
   #candado form { width: min(360px, 100%); text-align: center; }
-  #candado h1 { font-size: 22px; margin: 18px 0 6px; }
-  #candado p { color: var(--tenue); margin: 0 0 18px; font-size: 14px; }
-  #candado input[type=password] { width: 100%; height: 48px; border-radius: 24px; border: 1px solid var(--borde); background: #0a110a;
-    padding: 0 18px; font-size: 16px; outline: none; text-align: center; }
-  #candado input[type=password]:focus { border-color: var(--borde-fuerte); }
-  #candado button { margin-top: 12px; width: 100%; height: 48px; border-radius: 24px; border: 0; cursor: pointer; font-weight: 600; background: var(--verde); color: #041004; }
-  #candado label { display: flex; gap: 8px; justify-content: center; align-items: center; margin-top: 12px; color: var(--tenue); font-size: 13px; }
-  #candado .error { color: var(--rojo); min-height: 20px; margin-top: 10px; font-size: 13px; }
-  .orbeMini { width: 84px; height: 84px; margin: 0 auto; border-radius: 50%;
-    background: radial-gradient(circle at 40% 35%, #d8ffbf 0, var(--verde) 18%, #0d3a06 55%, #000 72%); box-shadow: 0 0 40px rgba(125,255,46,.45); }
+  #candado h1 { font: 400 54px/1 var(--serif); margin: 22px 0 10px; }
+  #candado h1 i { color: var(--bermellon); }
+  #candado p { color: var(--tenue); margin: 0 0 22px; font-size: 14px; }
+  #candado input[type=password] { width: 100%; height: 50px; border-radius: 0; border: 0; border-bottom: 1px solid var(--linea-fuerte); background: transparent;
+    padding: 0 4px; font-size: 18px; outline: none; text-align: center; }
+  #candado input[type=password]:focus { border-color: var(--bermellon); }
+  #candado button { margin-top: 18px; width: 100%; height: 50px; border-radius: 25px; border: 0; cursor: pointer; font-weight: 600; background: var(--bermellon); color: #fff; font-size: 16px; }
+  #candado label { display: flex; gap: 8px; justify-content: center; align-items: center; margin-top: 14px; color: var(--tenue); font-size: 13px; }
+  #candado .error { color: var(--bermellon-claro); min-height: 20px; margin-top: 10px; font-size: 13px; }
+  .semilla { width: 72px; height: 72px; margin: 0 auto; border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, var(--hueso) 0, var(--bermellon) 28%, rgba(232,57,43,.25) 55%, transparent 72%); }
 
-  /* ---------- estructura ---------- */
-  #app { max-width: 1180px; margin: 0 auto; padding: calc(14px + var(--seguro-arriba)) 16px calc(96px + var(--seguro-abajo)); }
-  header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-  header .marca { font-weight: 700; letter-spacing: .02em; }
-  header .marca span { color: var(--verde); }
-  header .sello { margin-left: auto; font-size: 12px; color: var(--tenue); text-align: right; }
-  .tarjeta { background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); padding: 16px;
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-  .tarjeta h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .12em; color: var(--tenue); margin: 0 0 12px; font-weight: 600;
-    display: flex; align-items: center; gap: 8px; }
-  .tarjeta h2 .cuenta { margin-left: auto; color: var(--verde); font-variant-numeric: tabular-nums; letter-spacing: 0; font-size: 13px; }
+  /* ---------- cabecera fija ---------- */
+  header { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; gap: 12px;
+    padding: calc(12px + var(--seguro-arriba)) 18px 10px; pointer-events: none;
+    background: linear-gradient(var(--botella-hondo), rgba(8,36,27,0)); }
+  header .marca { font: 400 22px/1 var(--serif); }
+  header .marca i { color: var(--bermellon); }
+  header .sello { margin-left: auto; color: var(--tenue); text-align: right; }
 
-  /* ---------- Mimir ---------- */
-  #mimir { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: center; margin: 6px 0 14px; }
-  #orbeCaja { position: relative; width: min(260px, 62vw); aspect-ratio: 1; margin: 0 auto; cursor: pointer; }
+  /* ---------- portada ---------- */
+  #portada { position: relative; height: 100svh; min-height: 620px; overflow: hidden;
+    background: radial-gradient(120% 80% at 50% 42%, #14473A 0, var(--botella) 45%, var(--botella-hondo) 100%); }
+  #orbeCaja { position: absolute; inset: 0; cursor: pointer; will-change: transform, opacity; }
   #orbe { width: 100%; height: 100%; display: block; }
-  #orbeEstado { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); font-size: 11px; letter-spacing: .2em;
-    text-transform: uppercase; color: var(--verde); text-shadow: 0 0 10px rgba(125,255,46,.8); white-space: nowrap; }
-  #mimir > *, .vista > *, #marcadores > * { min-width: 0; }
-  #saludo h1 { font-size: clamp(22px, 5vw, 32px); margin: 0 0 6px; line-height: 1.15; }
-  #saludo p { margin: 0; color: var(--tenue); font-size: 15px; }
-  #saludo p b { color: var(--texto); font-weight: 600; }
+  .reticula { position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(var(--linea) 1px, transparent 1px), linear-gradient(90deg, var(--linea) 1px, transparent 1px);
+    background-size: 64px 64px; opacity: .25; mask-image: radial-gradient(70% 60% at 50% 45%, transparent 30%, #000 100%); -webkit-mask-image: radial-gradient(70% 60% at 50% 45%, transparent 30%, #000 100%); }
+  .esquinas { z-index: 3; position: absolute; inset: calc(64px + var(--seguro-arriba)) 18px auto; display: flex; justify-content: space-between; pointer-events: none; color: var(--tenue); }
+  .esquinas div:last-child { text-align: right; }
+  #orbeEstado { color: var(--bermellon-claro); }
+  #orbeEstado::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--bermellon); margin-right: 8px; vertical-align: 1px; animation: latido 2s infinite; }
+  @keyframes latido { 50% { opacity: .25; } }
+  #saludo { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 18px calc(88px + var(--seguro-abajo)); will-change: transform;
+    background: linear-gradient(rgba(8,36,27,0), rgba(8,36,27,.75) 40%, var(--botella-hondo)); }
+  #saludo .dentro { max-width: 760px; margin: 0 auto; }
+  #saludo h1 { font: 400 clamp(46px, 11vw, 104px)/.92 var(--serif); margin: 0 0 12px; letter-spacing: -.01em; }
+  #saludo h1 i { color: var(--bermellon); }
+  #saludo p { margin: 0; color: var(--tenue); font-size: 15px; max-width: 560px; }
+  #saludo p b { color: var(--hueso); font-weight: 500; }
+  #pedir { display: flex; gap: 6px; margin-top: 18px; padding: 6px; border-radius: 30px; border: 1px solid var(--linea-fuerte);
+    background: rgba(8,36,27,.7); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  #pedir:focus-within { border-color: var(--bermellon); }
+  #pedir input { flex: 1; min-width: 0; height: 46px; border: 0; background: transparent; padding: 0 14px; font-size: 16px; outline: none; }
+  #pedir input::placeholder { color: var(--tenue); }
   .acciones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-  .boton { height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid var(--borde-fuerte); background: rgba(125,255,46,.07);
-    cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; text-decoration: none; transition: background .15s, transform .1s; }
-  .boton:hover { background: rgba(125,255,46,.14); }
+  .boton { height: 46px; padding: 0 18px; border-radius: 23px; border: 1px solid var(--linea-fuerte); background: transparent;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 500; text-decoration: none; transition: background .15s, transform .1s, border-color .15s; flex: none; }
+  .boton:hover { border-color: var(--hueso); }
   .boton:active { transform: scale(.97); }
-  .boton.lleno { background: var(--verde); color: #041004; border-color: var(--verde); font-weight: 600; }
-  #pedir { display: flex; gap: 8px; margin-top: 12px; }
-  #pedir input { flex: 1; min-width: 0; height: 44px; border-radius: 22px; border: 1px solid var(--borde); background: #070c07; padding: 0 16px; font-size: 16px; outline: none; }
-  #pedir input:focus { border-color: var(--borde-fuerte); }
-  #pedir .mic { width: 44px; padding: 0; justify-content: center; flex: none; }
-  #pedir .boton.lleno { flex: none; padding: 0 14px; }
-  #pedir .mic.escuchando { background: var(--verde); color: #041004; }
-  #encargos { margin-top: 12px; padding: 12px; border-radius: 14px; border: 1px solid var(--borde); background: rgba(125,255,46,.03); }
-  #encargos .encabezado { display: flex; align-items: center; font-size: 13px; color: var(--tenue); margin-bottom: 8px; }
-  .respuesta { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(125,255,46,.05); border-left: 2px solid var(--verde);
-    white-space: pre-wrap; font-size: 14px; line-height: 1.5; color: var(--texto); cursor: pointer; }
+  .boton.lleno { background: var(--bermellon); color: #fff; border-color: var(--bermellon); font-weight: 600; font-size: 16px; }
+  .boton.lleno:hover { background: #F04A3C; }
+  #pedir .mic { width: 46px; padding: 0; border-color: transparent; }
+  #pedir .mic svg { width: 20px; height: 20px; }
+  #pedir .mic.escuchando { background: var(--hueso); color: var(--botella); }
+  #aviso { min-height: 20px; font-size: 13px; color: var(--hueso); margin-top: 10px; }
+  .bajar { position: absolute; left: 50%; bottom: calc(22px + var(--seguro-abajo)); transform: translateX(-50%); color: var(--tenue); text-decoration: none; display: none; }
+
+  /* ---------- secciones ---------- */
+  main { position: relative; z-index: 2; background: var(--botella-hondo); }
+  .seccion { position: relative; max-width: 1180px; margin: 0 auto; padding: 72px 18px 24px; }
+  .titulo { position: relative; display: flex; align-items: baseline; gap: 14px; margin: 0 0 26px; will-change: transform; }
+  .titulo h2 { font: 400 clamp(56px, 15vw, 140px)/.85 var(--serif); margin: 0; letter-spacing: -.02em; }
+  .titulo h2 i { color: var(--bermellon); }
+  .titulo .mono { color: var(--tenue); }
+  .fantasma { position: absolute; right: -2vw; top: 10px; font: italic 400 clamp(120px, 34vw, 380px)/.8 var(--serif); color: rgba(239,231,218,.035);
+    pointer-events: none; white-space: nowrap; will-change: transform; z-index: -1; }
+  .rejilla { display: grid; gap: 14px; grid-template-columns: 1fr; }
+  .rejilla > * { min-width: 0; }
+  .tarjeta { background: var(--panel); border: 1px solid var(--linea); border-radius: 4px; padding: 18px; position: relative; }
+  .tarjeta::before, .tarjeta::after { content: ""; position: absolute; width: 10px; height: 10px; border: 1px solid var(--linea-fuerte); }
+  .tarjeta::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+  .tarjeta::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+  .tarjeta h3 { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--tenue); margin: 0 0 14px; font-weight: 500;
+    display: flex; align-items: center; gap: 8px; }
+  .tarjeta h3 .cuenta { margin-left: auto; color: var(--bermellon-claro); font-size: 13px; letter-spacing: 0; }
+  .tarjeta.foco { border-color: rgba(232,57,43,.45); }
+  .tarjeta.foco h3 { color: var(--hueso); }
+
+  /* ---------- encargos ---------- */
+  #encargos .encabezado { display: flex; align-items: center; margin-bottom: 10px; }
+  .respuesta { margin-top: 10px; padding: 12px 14px; background: rgba(239,231,218,.05); border-left: 2px solid var(--bermellon);
+    white-space: pre-wrap; font-size: 14px; line-height: 1.55; cursor: pointer; }
   .respuesta.plegada { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   #formLlave { margin-top: 12px; font-size: 13px; color: var(--tenue); }
   #formLlave p { margin: 0 0 8px; }
   #formLlave .fila { display: flex; gap: 8px; }
-  #formLlave input { flex: 1; min-width: 0; height: 40px; border-radius: 20px; border: 1px solid var(--borde); background: #070c07; padding: 0 14px; font-size: 16px; outline: none; }
-  #conectar { margin-left: 0; margin-top: 10px; }
-  #aviso { min-height: 18px; font-size: 13px; color: var(--verde); margin-top: 8px; }
+  #formLlave input { flex: 1; min-width: 0; height: 44px; border-radius: 22px; border: 1px solid var(--linea); background: transparent; padding: 0 14px; font-size: 16px; outline: none; }
+  #conectar { margin: 12px 0 0; }
 
   /* ---------- marcadores ---------- */
-  #marcadores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
-  .marcador { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 14px 8px; }
-  .marcador .grande { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
-  .marcador .peq { font-size: 12px; color: var(--tenue); margin-top: 6px; }
-  .anillo { width: 64px; height: 64px; }
-  .anillo circle { fill: none; stroke-width: 7; }
-  .anillo .pista { stroke: rgba(125,255,46,.12); }
-  .anillo .valor { stroke: var(--verde); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1); filter: drop-shadow(0 0 4px rgba(125,255,46,.6)); }
-  .anillo text { fill: var(--texto); font-size: 17px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
-  .barras { display: flex; align-items: flex-end; gap: 3px; height: 40px; width: 100%; max-width: 140px; }
-  .barras i { flex: 1; background: rgba(125,255,46,.18); border-radius: 2px; min-height: 3px; }
-  .barras i.hoy { background: var(--verde); }
+  #marcadores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .marcador { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 18px 8px; }
+  .marcador .grande { font: 400 54px/1 var(--serif); }
+  .marcador .peq { font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; color: var(--tenue); margin-top: 8px; text-transform: uppercase; }
+  .anillo { width: 70px; height: 70px; }
+  .anillo circle { fill: none; stroke-width: 5; }
+  .anillo .pista { stroke: rgba(239,231,218,.12); }
+  .anillo .valor { stroke: var(--bermellon); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1); }
+  .anillo text { fill: var(--hueso); font: 500 15px var(--mono); text-anchor: middle; dominant-baseline: central; }
+  .barras { display: flex; align-items: flex-end; gap: 3px; height: 54px; width: 100%; max-width: 150px; }
+  .barras i { flex: 1; background: rgba(239,231,218,.2); min-height: 3px; }
+  .barras i.hoy { background: var(--bermellon); }
 
-  /* ---------- pestañas ---------- */
-  nav#pestanas { position: fixed; left: 50%; bottom: calc(12px + var(--seguro-abajo)); transform: translateX(-50%); z-index: 20;
-    display: flex; gap: 4px; padding: 5px; border-radius: 26px; background: rgba(8,14,8,.86); border: 1px solid var(--borde);
-    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-  nav#pestanas button, nav#pestanas a { height: 40px; padding: 0 12px; border-radius: 20px; border: 0; background: none; cursor: pointer; white-space: nowrap;
-    font-size: 14px; color: var(--tenue); text-decoration: none; display: inline-flex; align-items: center; }
-  nav#pestanas .activa { background: var(--verde); color: #041004; font-weight: 600; }
-  .vista { display: grid; gap: 14px; grid-template-columns: 1fr; }
+  /* ---------- navegación ---------- */
+  nav#pestanas { position: fixed; left: 50%; bottom: calc(12px + var(--seguro-abajo)); transform: translateX(-50%); z-index: 30;
+    display: flex; gap: 2px; padding: 5px; border-radius: 28px; background: rgba(8,36,27,.88); border: 1px solid var(--linea);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); max-width: calc(100vw - 16px); }
+  nav#pestanas a { height: 42px; padding: 0 13px; border-radius: 21px; white-space: nowrap; font-size: 14px; color: var(--tenue); text-decoration: none;
+    display: inline-flex; align-items: center; transition: background .2s, color .2s; }
+  nav#pestanas a.activa { background: var(--hueso); color: var(--botella); font-weight: 600; }
 
   /* ---------- listas ---------- */
-  ul.lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  ul.lista li { padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.025); border: 1px solid rgba(125,255,46,.07); }
-  ul.lista li .t { display: block; }
-  ul.lista li .m { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; font-size: 12px; color: var(--tenue); align-items: center; }
+  ul.lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  ul.lista li { padding: 13px 0; border-top: 1px solid var(--linea); }
+  ul.lista li:first-child { border-top: 0; padding-top: 2px; }
+  ul.lista li .t { display: block; font-size: 15px; }
+  ul.lista li .m { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 7px; font: 12px var(--mono); color: var(--tenue); align-items: center; }
   ul.lista li a.t { text-decoration: none; }
-  ul.lista li a.t:hover { text-decoration: underline; }
-  .chip { display: inline-block; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--borde); font-size: 11.5px; color: var(--texto); }
-  .chip.verde { border-color: var(--borde-fuerte); color: var(--verde); }
-  .chip.ambar { border-color: rgba(255,194,71,.4); color: var(--ambar); }
-  .chip.rojo { border-color: rgba(255,107,125,.45); color: var(--rojo); }
-  .vacio { color: var(--tenue); font-size: 14px; padding: 6px 2px; }
-  .mas { margin-top: 10px; font-size: 13px; color: var(--verde); background: none; border: 0; cursor: pointer; padding: 4px 0; }
-  .pedirle { margin-left: auto; font-size: 12px; color: var(--verde); background: none; border: 0; cursor: pointer; padding: 2px 0; }
+  ul.lista li a.t:hover { text-decoration: underline; text-decoration-color: var(--bermellon); }
+  .chip { display: inline-block; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--linea-fuerte); font: 11px var(--mono); color: var(--hueso); }
+  .chip.verde { background: var(--hueso); color: var(--botella); border-color: var(--hueso); }
+  .chip.ambar { border-color: var(--bermellon-claro); color: var(--bermellon-claro); }
+  .chip.rojo { background: var(--bermellon); border-color: var(--bermellon); color: var(--hueso); }
+  .vacio { color: var(--tenue); font-size: 14px; }
+  .mas { margin-top: 10px; font: 12px var(--mono); color: var(--bermellon-claro); background: none; border: 0; cursor: pointer; padding: 4px 0; }
+  .pedirle { margin-left: auto; font: 12px var(--mono); color: var(--bermellon-claro); background: none; border: 0; cursor: pointer; padding: 2px 0; text-decoration: none; }
   .recortado { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  footer { text-align: center; padding: 30px 18px calc(110px + var(--seguro-abajo)); color: var(--tenue); }
 
   @media (min-width: 760px) {
-    #mimir { grid-template-columns: 300px 1fr; gap: 28px; }
-    #orbeCaja { width: 280px; }
-    .vista.tres { grid-template-columns: repeat(3, 1fr); align-items: start; }
-    .vista.dos { grid-template-columns: repeat(2, 1fr); align-items: start; }
+    .rejilla.tres { grid-template-columns: 1.3fr 1fr 1fr; align-items: start; }
+    .rejilla.dos { grid-template-columns: repeat(2, 1fr); align-items: start; }
+    .bajar { display: block; }
+    #saludo { padding: 0 0 120px 6vw; top: 0; display: flex; align-items: flex-end; background: linear-gradient(90deg, rgba(8,36,27,.85), rgba(8,36,27,.35) 45%, rgba(8,36,27,0) 70%); }
+    #saludo .dentro { margin: 0; max-width: 600px; }
+    #saludo h1 { font-size: clamp(64px, 7vw, 112px); }
   }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } html { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
-
 <div id="candado">
   <form id="formClave" autocomplete="off">
-    <div class="orbeMini" aria-hidden="true"></div>
-    <h1>Centro de mando</h1>
+    <div class="semilla" aria-hidden="true"></div>
+    <h1>Mimir<i>.</i></h1>
     <p>Es la misma contraseña que la del mapa "Tu cerebro".</p>
     <input id="clave" type="password" placeholder="Contraseña" aria-label="Contraseña" autocomplete="current-password">
     <button type="submit">Abrir</button>
@@ -151,30 +195,49 @@
 
 <div id="app" class="oculto">
   <header>
-    <div class="marca">Exprezzion · <span>Centro de mando</span></div>
-    <div class="sello" id="sello"></div>
+    <div class="marca">Mimir<i>.</i></div>
+    <div class="sello mono" id="sello"></div>
   </header>
 
-  <section id="mimir">
-    <div id="orbeCaja" title="Toca para que te lea el día">
-      <canvas id="orbe" aria-label="Mimir"></canvas>
-      <div id="orbeEstado">en espera</div>
+  <section id="portada" aria-label="Mimir">
+    <div id="orbeCaja" title="Toca para que te lea el día"><canvas id="orbe" aria-label="Mimir"></canvas></div>
+    <div class="reticula" aria-hidden="true"></div>
+    <div class="esquinas mono">
+      <div><span id="orbeEstado">en espera</span></div>
+      <div id="reloj"></div>
     </div>
-    <div id="saludo">
+    <div id="saludo"><div class="dentro">
       <h1 id="saludoTitulo"></h1>
       <p id="resumen"></p>
-      <div class="acciones">
-        <button class="boton lleno" id="leer" type="button">🔊 Léeme el día</button>
-        <a class="boton" id="abrirClaude" target="_blank" rel="noopener">Abrir Claude</a>
-      </div>
       <form id="pedir">
-        <input id="pregunta" type="text" placeholder="Pídeme algo… (ej. qué hago hoy primero)" aria-label="Pídeme algo" enterkeyhint="send">
-        <button class="boton mic" id="mic" type="button" title="Háblale" aria-label="Dictar">🎙</button>
+        <input id="pregunta" type="text" placeholder="Pídele algo a Mimir…" aria-label="Pídele algo a Mimir" enterkeyhint="send">
+        <button class="boton mic" id="mic" type="button" title="Háblale" aria-label="Dictar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
         <button class="boton lleno" type="submit">Enviar</button>
       </form>
+      <div class="acciones">
+        <button class="boton" id="leer" type="button">Léeme el día</button>
+        <a class="boton" id="abrirClaude" target="_blank" rel="noopener">Abrir Claude ↗</a>
+      </div>
       <div id="aviso" role="status"></div>
-      <div id="encargos" class="oculto">
-        <div class="encabezado"><span>🤖 Tus encargos a Mimir</span><button type="button" class="pedirle" id="refrescar">Actualizar</button></div>
+    </div></div>
+    <a class="bajar mono" href="#hoy">↓ Hoy</a>
+  </section>
+
+  <main>
+    <section class="seccion" id="hoy">
+      <div class="fantasma" data-p="-.25" aria-hidden="true">hoy</div>
+      <div class="titulo" data-p=".08"><h2>Hoy<i>.</i></h2><span class="mono" id="fechaHoy"></span></div>
+      <div class="rejilla tres">
+        <div class="tarjeta foco" data-p=".03"><h3>Decides tú <span class="cuenta" id="nDecides"></span></h3><ul class="lista" id="decides"></ul></div>
+        <div class="tarjeta" data-p=".06"><h3>Bloqueado o esperando <span class="cuenta" id="nBloq"></span></h3><ul class="lista" id="bloqueado"></ul></div>
+        <div class="tarjeta" data-p=".09"><h3>Claude, últimas 24 h <span class="cuenta" id="nAnoche"></span></h3><ul class="lista" id="anoche"></ul></div>
+      </div>
+    </section>
+
+    <section class="seccion" id="encargosSec">
+      <div class="titulo" data-p=".08"><h2>Encargos<i>.</i></h2><span class="mono">lo que le pides a Mimir</span></div>
+      <div class="tarjeta" id="encargos">
+        <div class="encabezado"><h3 style="margin:0">Últimos encargos</h3><button type="button" class="pedirle" id="refrescar">Actualizar</button></div>
         <ul class="lista" id="listaEncargos"></ul>
       </div>
       <form id="formLlave" class="oculto" autocomplete="off">
@@ -182,47 +245,53 @@
         <div class="fila"><input id="llave" type="password" placeholder="github_pat_…" aria-label="Llave de GitHub"><button class="boton lleno" type="submit">Guardar</button></div>
       </form>
       <button type="button" class="pedirle" id="conectar"></button>
-    </div>
-  </section>
+    </section>
 
-  <section id="marcadores">
-    <div class="tarjeta marcador">
-      <svg class="anillo" viewBox="0 0 64 64" aria-hidden="true"><circle class="pista" cx="32" cy="32" r="27"/><circle class="valor" id="anilloValor" cx="32" cy="32" r="27"/><text x="32" y="32" id="anilloTexto"></text></svg>
-      <div class="peq" id="faseTexto"></div>
-    </div>
-    <div class="tarjeta marcador">
-      <div class="grande" id="racha">–</div>
-      <div class="peq">días seguidos<br>con avances</div>
-    </div>
-    <div class="tarjeta marcador">
-      <div class="barras" id="barras" aria-hidden="true"></div>
-      <div class="peq" id="cambios7"></div>
-    </div>
-  </section>
+    <section class="seccion" id="ritmo">
+      <div class="titulo" data-p=".08"><h2>Ritmo<i>.</i></h2><span class="mono">cómo vas</span></div>
+      <div id="marcadores">
+        <div class="tarjeta marcador" data-p=".03">
+          <svg class="anillo" viewBox="0 0 64 64" aria-hidden="true"><circle class="pista" cx="32" cy="32" r="27"/><circle class="valor" id="anilloValor" cx="32" cy="32" r="27"/><text x="32" y="32" id="anilloTexto"></text></svg>
+          <div class="peq" id="faseTexto"></div>
+        </div>
+        <div class="tarjeta marcador" data-p=".06">
+          <div class="grande" id="racha">–</div>
+          <div class="peq">días seguidos<br>con avances</div>
+        </div>
+        <div class="tarjeta marcador" data-p=".09">
+          <div class="barras" id="barras" aria-hidden="true"></div>
+          <div class="peq" id="cambios7"></div>
+        </div>
+      </div>
+    </section>
 
-  <main>
-    <section class="vista tres" data-vista="hoy">
-      <div class="tarjeta"><h2>🌙 Claude, últimas 24 h <span class="cuenta" id="nAnoche"></span></h2><ul class="lista" id="anoche"></ul></div>
-      <div class="tarjeta"><h2>🧭 Decides tú <span class="cuenta" id="nDecides"></span></h2><ul class="lista" id="decides"></ul></div>
-      <div class="tarjeta"><h2>⛔ Bloqueado o esperando <span class="cuenta" id="nBloq"></span></h2><ul class="lista" id="bloqueado"></ul></div>
+    <section class="seccion" id="motoresSec">
+      <div class="fantasma" data-p="-.2" aria-hidden="true">motores</div>
+      <div class="titulo" data-p=".08"><h2>Motores<i>.</i></h2><span class="mono" id="nMotores"></span></div>
+      <div class="rejilla dos">
+        <div class="tarjeta" data-p=".03"><h3>Lista de motores</h3><ul class="lista" id="motores"></ul></div>
+        <div class="tarjeta" data-p=".07"><h3>Repos</h3><ul class="lista" id="repos"></ul></div>
+      </div>
     </section>
-    <section class="vista dos oculto" data-vista="motores">
-      <div class="tarjeta"><h2>⚙️ Lista de motores <span class="cuenta" id="nMotores"></span></h2><ul class="lista" id="motores"></ul></div>
-      <div class="tarjeta"><h2>📦 Repos de motores</h2><ul class="lista" id="repos"></ul></div>
+
+    <section class="seccion" id="tablero">
+      <div class="titulo" data-p=".08"><h2>Tablero<i>.</i></h2><span class="mono">en curso y hecho</span></div>
+      <div class="rejilla dos">
+        <div class="tarjeta" data-p=".03"><h3>En curso <span class="cuenta" id="nCurso"></span></h3><ul class="lista" id="enCurso"></ul></div>
+        <div class="tarjeta" data-p=".07"><h3>Pull requests abiertos <span class="cuenta" id="nPrs"></span></h3><ul class="lista" id="prs"></ul>
+          <h3 style="margin-top:22px">Hecho hace poco</h3><ul class="lista" id="hechas"></ul></div>
+      </div>
     </section>
-    <section class="vista dos oculto" data-vista="tablero">
-      <div class="tarjeta"><h2>🔧 En curso <span class="cuenta" id="nCurso"></span></h2><ul class="lista" id="enCurso"></ul></div>
-      <div class="tarjeta"><h2>🔀 Pull requests abiertos <span class="cuenta" id="nPrs"></span></h2><ul class="lista" id="prs"></ul>
-        <h2 style="margin-top:18px">✅ Hecho hace poco</h2><ul class="lista" id="hechas"></ul></div>
-    </section>
+    <footer class="mono">Mimir · la cabeza que lo sabe todo · <a href="../">abrir el cerebro ↗</a></footer>
   </main>
 </div>
 
 <nav id="pestanas" class="oculto" aria-label="Secciones">
-  <button type="button" class="activa" data-ir="hoy">Hoy</button>
-  <button type="button" data-ir="motores">Motores</button>
-  <button type="button" data-ir="tablero">Tablero</button>
-  <a href="../">Cerebro ↗</a>
+  <a href="#portada" class="activa">Mimir</a>
+  <a href="#hoy">Hoy</a>
+  <a href="#encargosSec">Encargos</a>
+  <a href="#motoresSec">Motores</a>
+  <a href="#tablero">Tablero</a>
 </nav>
 
 <script>
@@ -293,7 +362,9 @@ function listo(datos) {
   pintarConectar(); cargarEncargos();
 
   const h = Number(new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', hour: 'numeric', hour12: false }).format(new Date()));
-  $('#saludoTitulo').textContent = (h < 6 ? 'Buenas noches' : h < 14 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches') + ', Antonio';
+  const st = $('#saludoTitulo'); st.textContent = (h < 6 ? 'Buenas noches' : h < 14 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches') + ', ';
+  st.append(el('i', { textContent: 'Antonio' }), '.');
+  $('#fechaHoy').textContent = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
   const r = $('#resumen'); r.textContent = '';
   r.append('En las últimas 24 h hubo ', el('b', { textContent: plural(D.anoche.length, 'cambio', 'cambios') }),
     '. Tienes ', el('b', { textContent: plural(D.decides.length + D.prs.length, 'cosa', 'cosas') }), ' por decidir o revisar y ',
@@ -333,7 +404,7 @@ function listo(datos) {
       meta(chip(p.repo + ' #' + p.numero), p.borrador ? 'borrador' : 'listo', haceCuanto(p.actualizado))], 'No hay pull requests abiertos.');
   lista('#hechas', D.hechasRecientes, t => [el('span', { className: 't recortado', textContent: t.texto }), meta(t.fecha, chip(t.quien))], 'Aún nada.');
   $('#nAnoche').textContent = D.anoche.length; $('#nDecides').textContent = decide.length; $('#nBloq').textContent = D.bloqueado.length;
-  $('#nMotores').textContent = D.motores.length; $('#nCurso').textContent = D.enCurso.length; $('#nPrs').textContent = D.prs.length;
+  $('#nMotores').textContent = D.motores.length + ' en la lista'; $('#nCurso').textContent = D.enCurso.length; $('#nPrs').textContent = D.prs.length;
 }
 const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 const chip = (t, c = '') => t ? el('span', { className: 'chip ' + c, textContent: t }) : null;
@@ -354,13 +425,6 @@ function lista(sel, items, pintar, vacio, limite = 99) {
   }
 }
 
-// ---------- pestañas ----------
-document.querySelectorAll('#pestanas button').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('#pestanas button').forEach(x => x.classList.toggle('activa', x === b));
-  document.querySelectorAll('.vista').forEach(v => v.classList.toggle('oculto', v.dataset.vista !== b.dataset.ir));
-  window.scrollTo({ top: document.querySelector('main').offsetTop - 20, behavior: 'smooth' });
-}));
-
 // ---------- Mimir: voz ----------
 function textoDelDia() {
   if (!D) return '';
@@ -376,8 +440,8 @@ function textoDelDia() {
 // Si un audio no existe todavía, se usa la voz del navegador como plan B.
 let AUDIO = null, CTX = null, ANALIZADOR = null;
 function pararVoz() { if (AUDIO) { AUDIO.pause(); AUDIO = null; } if ('speechSynthesis' in window) speechSynthesis.cancel(); finVoz(); }
-function finVoz() { HABLANDO = false; NIVEL = 0; estado('en espera'); $('#leer').textContent = '🔊 Léeme el día'; }
-function empiezaVoz() { HABLANDO = true; estado('hablando'); $('#leer').textContent = '⏹ Parar'; }
+function finVoz() { HABLANDO = false; NIVEL = 0; estado('en espera'); $('#leer').textContent = 'Léeme el día'; }
+function empiezaVoz() { HABLANDO = true; estado('hablando'); $('#leer').textContent = 'Parar'; }
 async function reproducir(src) {
   pararVoz();
   const a = new Audio(src); AUDIO = a;
@@ -575,55 +639,114 @@ $('#refrescar').addEventListener('click', cargarEncargos);
 setInterval(() => { if (!document.hidden) cargarEncargos(); }, 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) cargarEncargos(); });
 
-// ---------- la bola (orbe) ----------
+// ---------- reloj (hora de Madrid) ----------
 function estado(t) { $('#orbeEstado').textContent = t; }
-(function orbe() {
+(function reloj() {
+  const f = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' });
+  const pintar = () => { $('#reloj').textContent = 'Madrid ' + f.format(new Date()); };
+  pintar(); setInterval(pintar, 15000);
+})();
+
+// ---------- la flor de Mimir ----------
+// Miles de hilos que salen del centro y se retuercen en 5 pétalos. Con la voz, la flor se abre y gira más.
+(function flor() {
   const cv = $('#orbe'), cx = cv.getContext('2d');
   const reducir = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W = 0, R = 0, dpr = 1;
-  const N = 420, puntos = [];
-  for (let i = 0; i < N; i++) {        // esfera de Fibonacci: puntos repartidos por igual
-    const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = i * Math.PI * (3 - Math.sqrt(5));
-    puntos.push([Math.cos(th) * r, y, Math.sin(th) * r]);
+  const movil = matchMedia('(max-width: 760px)').matches;
+  const HILOS = movil ? 900 : 1500, TRAMOS = movil ? 10 : 14, PETALOS = 5;
+  // 6 tonos: del hueso del centro al bermellón, y a un verde claro en las puntas (el "tono intermedio").
+  const TONOS = ['239,231,218', '246,170,140', '232,57,43', '200,36,70', '130,190,160', '64,150,120'];
+  const hilos = [];
+  let semilla = 7; const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < HILOS; i++) {
+    const interior = azar() < .3;                       // capa de dentro: pétalos más cortos que giran al revés
+    const th = azar() * Math.PI * 2;
+    const petalo = Math.pow(Math.abs(Math.cos(th * PETALOS / 2 + (interior ? Math.PI / PETALOS : 0))), 2.2);
+    const largo = interior ? (.18 + .32 * petalo) * (.7 + .3 * azar()) : (.22 + .78 * petalo) * (.75 + .25 * azar());
+    hilos.push({ th, largo, giro: interior ? -(.9 + azar() * .5) : (.75 + azar() * .45), fase: azar() * 6.28,
+      tono: interior ? Math.floor(azar() * 3) : Math.min(TONOS.length - 1, Math.floor(1 + azar() * 2 + (1 - petalo) * 3 * azar() + petalo * azar() * 2.5)) });
   }
-  function medir() { dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; cv.width = cv.height = W * dpr; R = W * .34; }
+  const chispas = Array.from({ length: movil ? 70 : 140 }, () => ({ h: Math.floor(azar() * HILOS), v: .2 + azar() * .6, d: azar() }));
+  let W = 0, H = 0, dpr = 1, R = 0;
+  function medir() { dpr = Math.min(movil ? 1.5 : 2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; R = movil ? Math.min(W * .62, H * .3) : Math.min(W * .27, H * .46); }
   addEventListener('resize', medir); medir();
-  let t0 = performance.now(), energia = 0;
+  const t0 = performance.now(); let energia = 0, visible = true, corriendo = true;
+  new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible && !reducir && !corriendo) { corriendo = true; requestAnimationFrame(cuadro); } }).observe(cv);
+  function punto(h, s, t, abre) {   // posición de un tramo s (0..1) del hilo h
+    const r = s * h.largo * R * abre;
+    const a = h.th + h.giro * Math.pow(s, 1.6) * (1 + energia * .8) + Math.sin(t * .4 + h.fase + s * 3) * .12 * s + t * .05;
+    return [Math.cos(a) * r, Math.sin(a) * r * .92];
+  }
   function cuadro(now) {
-    if (cv.clientWidth && cv.clientWidth !== W) medir();
+    if (cv.clientWidth !== W || cv.clientHeight !== H) medir();
     const t = (now - t0) / 1000;
     if (HABLANDO && ANALIZADOR && AUDIO) { const buf = new Uint8Array(ANALIZADOR.fftSize); ANALIZADOR.getByteTimeDomainData(buf); let m = 0; for (const v of buf) m = Math.max(m, Math.abs(v - 128)); NIVEL = Math.min(1, m / 60); }
-    const objetivo = HABLANDO && ANALIZADOR && AUDIO ? .3 + .7 * NIVEL : HABLANDO ? .55 + .45 * Math.abs(Math.sin(t * 9) * Math.sin(t * 3.3)) : ESCUCHANDO ? .5 + .2 * Math.sin(t * 6) : .12;
-    energia += (objetivo - energia) * .12;
-    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, W);
-    const c = W / 2, rr = R * (1 + energia * .08);
-    // halo
-    const g = cx.createRadialGradient(c, c, rr * .2, c, c, rr * 1.45);
-    g.addColorStop(0, `rgba(125,255,46,${.22 + energia * .25})`); g.addColorStop(.55, 'rgba(57,255,20,.06)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    cx.fillStyle = g; cx.beginPath(); cx.arc(c, c, rr * 1.45, 0, Math.PI * 2); cx.fill();
+    const objetivo = HABLANDO && ANALIZADOR && AUDIO ? .3 + .7 * NIVEL : HABLANDO ? .5 + .4 * Math.abs(Math.sin(t * 9) * Math.sin(t * 3.3)) : ESCUCHANDO ? .45 + .2 * Math.sin(t * 6) : .08 + .04 * Math.sin(t * .8);
+    energia += (objetivo - energia) * .1;
+    const abre = .92 + energia * .22 + .03 * Math.sin(t * .6);
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+    const c = movil ? [W / 2, H * .34] : [W * .66, H * .47];
+    cx.translate(c[0], c[1]);
+    // halo del centro
+    const g = cx.createRadialGradient(0, 0, 0, 0, 0, R * .55);
+    g.addColorStop(0, `rgba(232,57,43,${.28 + energia * .3})`); g.addColorStop(.5, 'rgba(232,57,43,.06)'); g.addColorStop(1, 'rgba(232,57,43,0)');
+    cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, R * .55, 0, 6.29); cx.fill();
+    // hilos, agrupados por tono (un solo trazo por tono: va fluido en el móvil)
+    cx.globalCompositeOperation = 'lighter'; cx.lineWidth = movil ? .55 : .65;
+    for (let k = 0; k < TONOS.length; k++) {
+      cx.strokeStyle = `rgba(${TONOS[k]},${k < 2 ? .2 : .3})`; cx.beginPath();
+      for (const h of hilos) {
+        if (h.tono !== k) continue;
+        let [x, y] = punto(h, .02, t, abre); cx.moveTo(x, y);
+        for (let j = 1; j <= TRAMOS; j++) { [x, y] = punto(h, j / TRAMOS, t, abre); cx.lineTo(x, y); }
+      }
+      cx.stroke();
+    }
+    // chispas que viajan por los hilos
+    for (const p of chispas) {
+      const s = (p.d + t * p.v * .12) % 1, [x, y] = punto(hilos[p.h], s, t, abre);
+      cx.fillStyle = `rgba(239,231,218,${.85 * (1 - s)})`; cx.beginPath(); cx.arc(x, y, 1.1 + (1 - s) * 1.2, 0, 6.29); cx.fill();
+    }
     // núcleo
-    const n = cx.createRadialGradient(c - rr * .15, c - rr * .2, 0, c, c, rr * .55);
-    n.addColorStop(0, '#eaffd9'); n.addColorStop(.25, `rgba(125,255,46,${.75 + energia * .25})`); n.addColorStop(1, 'rgba(10,40,4,0)');
-    cx.fillStyle = n; cx.beginPath(); cx.arc(c, c, rr * .55 * (1 + energia * .25), 0, Math.PI * 2); cx.fill();
-    // red de puntos que gira
-    const a = t * .35, b = Math.sin(t * .2) * .4, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
-    for (const [x0, y0, z0] of puntos) {
-      const x1 = x0 * ca - z0 * sa, z1 = x0 * sa + z0 * ca;
-      const y1 = y0 * cb - z1 * sb, z2 = y0 * sb + z1 * cb;
-      const ondula = 1 + energia * .12 * Math.sin(y0 * 6 + t * 8);
-      const px = c + x1 * rr * ondula, py = c + y1 * rr * ondula, prof = (z2 + 1) / 2;
-      cx.fillStyle = `rgba(${150 + prof * 100},255,${90 + prof * 120},${.12 + prof * .75})`;
-      cx.beginPath(); cx.arc(px, py, .7 + prof * 1.5, 0, Math.PI * 2); cx.fill();
-    }
-    // anillos
-    cx.strokeStyle = `rgba(125,255,46,${.35 + energia * .4})`; cx.lineWidth = 1.2;
-    for (let k = 0; k < 2; k++) {
-      cx.save(); cx.translate(c, c); cx.rotate(t * (k ? -.25 : .18) + k); cx.scale(1, .28 + k * .1);
-      cx.beginPath(); cx.arc(0, 0, rr * (1.18 + k * .1), 0, Math.PI * 2); cx.stroke(); cx.restore();
-    }
-    if (!reducir) requestAnimationFrame(cuadro);
+    cx.globalCompositeOperation = 'source-over';
+    const n = cx.createRadialGradient(0, 0, 0, 0, 0, R * .09 * (1 + energia));
+    n.addColorStop(0, '#EFE7DA'); n.addColorStop(.5, 'rgba(239,231,218,.5)'); n.addColorStop(1, 'rgba(239,231,218,0)');
+    cx.fillStyle = n; cx.beginPath(); cx.arc(0, 0, R * .09 * (1 + energia), 0, 6.29); cx.fill();
+    if (!reducir && visible) requestAnimationFrame(cuadro); else corriendo = false;
   }
   requestAnimationFrame(cuadro);
+})();
+
+// ---------- parallax ----------
+// La flor sube más despacio y se apaga al bajar; títulos y tarjetas se mueven a distinta velocidad.
+(function parallax() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const flor = $('#orbeCaja'), saludo = $('#saludo'), capas = [...document.querySelectorAll('[data-p]')];
+  let pendiente = false;
+  function pintar() {
+    pendiente = false;
+    const y = scrollY, alto = innerHeight;
+    const p = Math.min(1, y / alto);
+    flor.style.transform = `translateY(${y * .45}px) scale(${1 + p * .25}) rotate(${p * 12}deg)`;
+    flor.style.opacity = 1 - p * .9;
+    saludo.style.transform = `translateY(${y * .15}px)`;
+    for (const c of capas) {
+      const r = c.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > alto + 200) continue;
+      c.style.transform = `translateY(${((r.top + r.height / 2) - alto / 2) * Number(c.dataset.p)}px)`;
+    }
+  }
+  addEventListener('scroll', () => { if (!pendiente) { pendiente = true; requestAnimationFrame(pintar); } }, { passive: true });
+  addEventListener('resize', pintar); pintar();
+})();
+
+// ---------- barra de abajo: marca la sección en la que estás ----------
+(function navegacion() {
+  const enlaces = [...document.querySelectorAll('#pestanas a')];
+  const obs = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) enlaces.forEach(a => a.classList.toggle('activa', a.getAttribute('href') === '#' + e.target.id));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  enlaces.forEach(a => { const s = document.querySelector(a.getAttribute('href')); if (s) obs.observe(s); });
 })();
 
 arrancar();
