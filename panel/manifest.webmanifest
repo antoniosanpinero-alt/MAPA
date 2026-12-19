@@ -1,6 +1,6 @@
 {
-  "name": "Centro de mando · Jarvis",
-  "short_name": "Jarvis",
+  "name": "Centro de mando · Mimir",
+  "short_name": "Mimir",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

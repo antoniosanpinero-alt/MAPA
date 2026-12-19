@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Centro de mando · Jarvis</title>
+<title>Centro de mando · Mimir</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../icono-192.png">
 <link rel="apple-touch-icon" href="../icono-192.png">
@@ -53,13 +53,13 @@
     display: flex; align-items: center; gap: 8px; }
   .tarjeta h2 .cuenta { margin-left: auto; color: var(--verde); font-variant-numeric: tabular-nums; letter-spacing: 0; font-size: 13px; }
 
-  /* ---------- Jarvis ---------- */
-  #jarvis { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: center; margin: 6px 0 14px; }
+  /* ---------- Mimir ---------- */
+  #mimir { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: center; margin: 6px 0 14px; }
   #orbeCaja { position: relative; width: min(260px, 62vw); aspect-ratio: 1; margin: 0 auto; cursor: pointer; }
   #orbe { width: 100%; height: 100%; display: block; }
   #orbeEstado { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); font-size: 11px; letter-spacing: .2em;
     text-transform: uppercase; color: var(--verde); text-shadow: 0 0 10px rgba(125,255,46,.8); white-space: nowrap; }
-  #jarvis > *, .vista > *, #marcadores > * { min-width: 0; }
+  #mimir > *, .vista > *, #marcadores > * { min-width: 0; }
   #saludo h1 { font-size: clamp(22px, 5vw, 32px); margin: 0 0 6px; line-height: 1.15; }
   #saludo p { margin: 0; color: var(--tenue); font-size: 15px; }
   #saludo p b { color: var(--texto); font-weight: 600; }
@@ -75,6 +75,13 @@
   #pedir .mic { width: 44px; padding: 0; justify-content: center; flex: none; }
   #pedir .boton.lleno { flex: none; padding: 0 14px; }
   #pedir .mic.escuchando { background: var(--verde); color: #041004; }
+  #encargos { margin-top: 12px; padding: 12px; border-radius: 14px; border: 1px solid var(--borde); background: rgba(125,255,46,.03); }
+  #encargos .encabezado { display: flex; align-items: center; font-size: 13px; color: var(--tenue); margin-bottom: 8px; }
+  #formLlave { margin-top: 12px; font-size: 13px; color: var(--tenue); }
+  #formLlave p { margin: 0 0 8px; }
+  #formLlave .fila { display: flex; gap: 8px; }
+  #formLlave input { flex: 1; min-width: 0; height: 40px; border-radius: 20px; border: 1px solid var(--borde); background: #070c07; padding: 0 14px; font-size: 16px; outline: none; }
+  #conectar { margin-left: 0; margin-top: 10px; }
   #aviso { min-height: 18px; font-size: 13px; color: var(--verde); margin-top: 8px; }
 
   /* ---------- marcadores ---------- */
@@ -117,7 +124,7 @@
   .recortado { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
   @media (min-width: 760px) {
-    #jarvis { grid-template-columns: 300px 1fr; gap: 28px; }
+    #mimir { grid-template-columns: 300px 1fr; gap: 28px; }
     #orbeCaja { width: 280px; }
     .vista.tres { grid-template-columns: repeat(3, 1fr); align-items: start; }
     .vista.dos { grid-template-columns: repeat(2, 1fr); align-items: start; }
@@ -145,9 +152,9 @@
     <div class="sello" id="sello"></div>
   </header>
 
-  <section id="jarvis">
+  <section id="mimir">
     <div id="orbeCaja" title="Toca para que te lea el día">
-      <canvas id="orbe" aria-label="Jarvis"></canvas>
+      <canvas id="orbe" aria-label="Mimir"></canvas>
       <div id="orbeEstado">en espera</div>
     </div>
     <div id="saludo">
@@ -163,6 +170,15 @@
         <button class="boton lleno" type="submit">Enviar</button>
       </form>
       <div id="aviso" role="status"></div>
+      <div id="encargos" class="oculto">
+        <div class="encabezado"><span>🤖 Tus encargos a Mimir</span><button type="button" class="pedirle" id="refrescar">Actualizar</button></div>
+        <ul class="lista" id="listaEncargos"></ul>
+      </div>
+      <form id="formLlave" class="oculto" autocomplete="off">
+        <p>Pega tu llave de GitHub de <b>solo issues de motores-hub</b>. Se guarda solo en este aparato.</p>
+        <div class="fila"><input id="llave" type="password" placeholder="github_pat_…" aria-label="Llave de GitHub"><button class="boton lleno" type="submit">Guardar</button></div>
+      </form>
+      <button type="button" class="pedirle" id="conectar"></button>
     </div>
   </section>
 
@@ -208,14 +224,14 @@
 
 <script>
 'use strict';
-// ===== Ajuste para la Fase 2 (chat de verdad). Vacío = modo gratis: Jarvis prepara el encargo y abre Claude.
+// ===== Ajuste para la Fase 2 (chat de verdad). Vacío = modo gratis: Mimir prepara el encargo y abre Claude.
 // Cuando exista el Worker con Claude Haiku, poner aquí su dirección (la clave de pago NUNCA va en esta página).
 const JARVIS_API = '';
 
 const $ = s => document.querySelector(s);
 const el = (tag, props = {}, ...hijos) => { const e = document.createElement(tag); Object.assign(e, props); hijos.forEach(h => h != null && e.append(h)); return e; };
 let D = null;          // datos del panel
-let HABLANDO = false, ESCUCHANDO = false;
+let HABLANDO = false, ESCUCHANDO = false, CLAVE = '', NIVEL = 0;
 
 // ---------- utilidades ----------
 function haceCuanto(iso) {
@@ -237,6 +253,11 @@ async function descifrar(p, clave) {
   const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: deB64(p.sal), iterations: p.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deB64(p.iv) }, k, deB64(p.datos))));
 }
+async function descifrarBytes(p, clave) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(clave), 'PBKDF2', false, ['deriveKey']);
+  const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: deB64(p.sal), iterations: p.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  return crypto.subtle.decrypt({ name: 'AES-GCM', iv: deB64(p.iv) }, k, deB64(p.datos));
+}
 async function cargar() {
   for (const f of ['../datos.enc.json', 'datos.enc.json']) {
     try { const r = await fetch(f + '?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) return await r.json(); } catch {}
@@ -248,11 +269,11 @@ async function arrancar() {
   try { paquete = await cargar(); } catch (e) { $('#errorClave').textContent = e.message; return; }
   if (!paquete.cifrado) return listo(paquete);
   const guardada = localStorage.getItem('mapa-clave');
-  if (guardada) { try { return listo(await descifrar(paquete, guardada)); } catch { localStorage.removeItem('mapa-clave'); } }
+  if (guardada) { try { const d = await descifrar(paquete, guardada); CLAVE = guardada; return listo(d); } catch { localStorage.removeItem('mapa-clave'); } }
   $('#formClave').addEventListener('submit', async ev => {
     ev.preventDefault();
     const clave = $('#clave').value; $('#errorClave').textContent = 'Abriendo…';
-    try { const d = await descifrar(paquete, clave); if ($('#recordar').checked) localStorage.setItem('mapa-clave', clave); listo(d); }
+    try { const d = await descifrar(paquete, clave); CLAVE = clave; if ($('#recordar').checked) localStorage.setItem('mapa-clave', clave); listo(d); }
     catch { $('#errorClave').textContent = 'Contraseña incorrecta'; }
   });
   $('#clave').focus();
@@ -266,6 +287,7 @@ function listo(datos) {
   $('#app').classList.remove('oculto'); $('#pestanas').classList.remove('oculto');
   $('#sello').textContent = 'Datos ' + haceCuanto(datos.generado);
   $('#abrirClaude').href = (D.enlaces && D.enlaces.claude) || 'https://claude.ai/new';
+  pintarConectar(); cargarEncargos();
 
   const h = Number(new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', hour: 'numeric', hour12: false }).format(new Date()));
   $('#saludoTitulo').textContent = (h < 6 ? 'Buenas noches' : h < 14 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches') + ', Antonio';
@@ -336,7 +358,7 @@ document.querySelectorAll('#pestanas button').forEach(b => b.addEventListener('c
   window.scrollTo({ top: document.querySelector('main').offsetTop - 20, behavior: 'smooth' });
 }));
 
-// ---------- Jarvis: voz ----------
+// ---------- Mimir: voz ----------
 function textoDelDia() {
   if (!D) return '';
   const partes = [$('#saludoTitulo').textContent + '.'];
@@ -347,22 +369,49 @@ function textoDelDia() {
   partes.push(`Llevas ${D.racha} días seguidos con avances. Vamos.`);
   return partes.join(' ');
 }
-function leer() {
+// Una sola voz para todo: voz neural de Microsoft (Álvaro) que el robot convierte en audio.
+// Si un audio no existe todavía, se usa la voz del navegador como plan B.
+let AUDIO = null, CTX = null, ANALIZADOR = null;
+function pararVoz() { if (AUDIO) { AUDIO.pause(); AUDIO = null; } if ('speechSynthesis' in window) speechSynthesis.cancel(); finVoz(); }
+function finVoz() { HABLANDO = false; NIVEL = 0; estado('en espera'); $('#leer').textContent = '🔊 Léeme el día'; }
+function empiezaVoz() { HABLANDO = true; estado('hablando'); $('#leer').textContent = '⏹ Parar'; }
+async function reproducir(src) {
+  pararVoz();
+  const a = new Audio(src); AUDIO = a;
+  try {
+    CTX = CTX || new (window.AudioContext || window.webkitAudioContext)();
+    const fuente = CTX.createMediaElementSource(a); ANALIZADOR = CTX.createAnalyser(); ANALIZADOR.fftSize = 256;
+    fuente.connect(ANALIZADOR); ANALIZADOR.connect(CTX.destination); if (CTX.state === 'suspended') await CTX.resume();
+  } catch { ANALIZADOR = null; }
+  a.onplay = empiezaVoz; a.onended = a.onerror = () => { if (AUDIO === a) { AUDIO = null; finVoz(); } };
+  await a.play();
+}
+async function audioCifrado(ruta) {
+  const r = await fetch(ruta + '?t=' + Date.now(), { cache: 'no-store' });
+  if (!r.ok) throw new Error('sin audio');
+  const bytes = await descifrarBytes(await r.json(), CLAVE);
+  return URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' }));
+}
+function vozNavegador(t) {
   if (!('speechSynthesis' in window)) return avisar('Este navegador no puede leer en voz alta.');
-  if (HABLANDO) { speechSynthesis.cancel(); return; }
-  const u = new SpeechSynthesisUtterance(textoDelDia());
-  u.lang = 'es-ES'; u.rate = 1.03;
-  const voz = speechSynthesis.getVoices().find(v => /^es(-|_)ES/i.test(v.lang)) || speechSynthesis.getVoices().find(v => /^es/i.test(v.lang));
+  pararVoz();
+  const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; u.rate = 1.03;
+  const voces = speechSynthesis.getVoices().filter(v => /^es/i.test(v.lang));
+  const voz = voces.find(v => /natural|neural|online/i.test(v.name)) || voces.find(v => /google/i.test(v.name)) || voces.find(v => /^es(-|_)ES/i.test(v.lang)) || voces[0];
   if (voz) u.voice = voz;
-  u.onstart = () => { HABLANDO = true; estado('hablando'); $('#leer').textContent = '⏹ Parar'; };
-  u.onend = u.onerror = () => { HABLANDO = false; estado('en espera'); $('#leer').textContent = '🔊 Léeme el día'; };
+  u.onstart = empiezaVoz; u.onend = u.onerror = finVoz;
   speechSynthesis.speak(u);
+}
+async function leer() {
+  if (HABLANDO) return pararVoz();
+  try { await reproducir(await audioCifrado('../voz/dia.enc.json')); }
+  catch { vozNavegador(D && D.textoDia || textoDelDia()); }
 }
 $('#leer').addEventListener('click', leer);
 $('#orbeCaja').addEventListener('click', leer);
-if ('speechSynthesis' in window) speechSynthesis.getVoices();
+if ('speechSynthesis' in window) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); }
 
-// ---------- Jarvis: dictado ----------
+// ---------- Mimir: dictado ----------
 const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
 let reco = null;
 $('#mic').addEventListener('click', () => {
@@ -376,7 +425,7 @@ $('#mic').addEventListener('click', () => {
   reco.start();
 });
 
-// ---------- Jarvis: pedir ----------
+// ---------- Mimir: pedir ----------
 $('#pedir').addEventListener('submit', ev => {
   ev.preventDefault();
   const q = $('#pregunta').value.trim();
@@ -402,19 +451,87 @@ async function enviarAClaude(peticion) {
     try {
       const r = await fetch(JARVIS_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mensaje: texto }) });
       const j = await r.json(); avisar(''); hablar(j.respuesta || 'No he recibido respuesta.');
-    } catch { avisar('No he podido contactar con Jarvis.'); }
+    } catch { avisar('No he podido contactar con Mimir.'); }
     estado('en espera'); return;
   }
-  // Fase 1 (gratis): copia el encargo con el contexto y abre Claude. Nada viaja en la dirección web.
+  // Opción A: con la llave guardada, el encargo va como issue a motores-hub y Claude (GitHub Action) lo hace solo.
+  if (llave()) {
+    estado('enviando'); avisar('Enviando el encargo a Mimir…');
+    try {
+      const titulo = 'Mimir: ' + (peticion.length > 70 ? peticion.slice(0, 69) + '…' : peticion);
+      const r = await gh('/issues', { method: 'POST', body: JSON.stringify({ title: titulo,
+        body: `@claude ${peticion}\n\n---\n${contexto()}\n\n_Enviado desde el centro de mando._` }) });
+      avisar(`Encargo #${r.number} enviado. Mimir se pone a trabajar en ~1 min; aquí verás cómo va.`);
+      hablar('Recibido. Me pongo con ello.', true, 'recibido');
+      cargarEncargos();
+    } catch (e) { avisar('No pude enviar el encargo: ' + e.message); }
+    estado('en espera'); return;
+  }
+  // Sin llave (gratis, copiar y pegar): copia el encargo con el contexto y abre Claude. Nada viaja en la dirección web.
   let copiado = false;
   try { await navigator.clipboard.writeText(texto); copiado = true; } catch {}
   window.open((D.enlaces && D.enlaces.claude) || 'https://claude.ai/new', '_blank', 'noopener');
   avisar(copiado ? 'Encargo copiado. Pégalo en Claude (mantén pulsado → Pegar).' : 'Abre Claude y escríbele tu encargo (no pude copiarlo).');
 }
-function hablar(t) {
-  if (!('speechSynthesis' in window)) return avisar(t);
-  const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; speechSynthesis.speak(u); avisar(t);
+function hablar(t, sinAviso, frase) {
+  if (!sinAviso) avisar(t);
+  if (frase) reproducir('../voz/' + frase + '.mp3').catch(() => vozNavegador(t));
+  else vozNavegador(t);
 }
+
+// ---------- encargos (issues "Mimir:" en motores-hub) ----------
+const REPO = 'antoniosanpinero-alt/motores-hub';
+const llave = () => localStorage.getItem('jarvis-llave') || '';
+async function gh(ruta, opciones = {}) {
+  const r = await fetch(`https://api.github.com/repos/${REPO}${ruta}`, { ...opciones,
+    headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + llave(), 'X-GitHub-Api-Version': '2022-11-28', ...(opciones.body ? { 'Content-Type': 'application/json' } : {}) } });
+  if (r.status === 401) throw new Error('la llave no vale o ha caducado');
+  if (r.status === 403 || r.status === 404) throw new Error('la llave no tiene permiso de issues en motores-hub');
+  if (!r.ok) throw new Error('GitHub respondió ' + r.status);
+  return r.json();
+}
+async function cargarEncargos() {
+  if (!llave()) return;
+  $('#encargos').classList.remove('oculto');
+  const ul = $('#listaEncargos');
+  try {
+    const todos = await gh('/issues?state=all&per_page=30&sort=created&direction=desc');
+    const mios = todos.filter(i => !i.pull_request && /^Mimir:/.test(i.title)).slice(0, 5);
+    ul.textContent = '';
+    if (!mios.length) { ul.append(el('li', { className: 'vacio', textContent: 'Aún no le has mandado nada. Dicta o escribe arriba y pulsa Enviar.' })); return; }
+    for (const i of mios) {
+      const cerrado = i.state === 'closed';
+      const situacion = cerrado ? chip('cerrado', 'verde') : i.comments ? chip('Mimir ha respondido', 'verde') : chip('trabajando…', 'ambar');
+      ul.append(el('li', {}, el('a', { className: 't', href: i.html_url, target: '_blank', rel: 'noopener', textContent: i.title.replace(/^Mimir:\s*/, '') }),
+        meta(chip('#' + i.number), situacion, haceCuanto(i.updated_at), i.comments ? escuchar(i.number) : null)));
+    }
+  } catch (e) { ul.textContent = ''; ul.append(el('li', { className: 'vacio', textContent: 'No pude leer tus encargos: ' + e.message })); }
+}
+function escuchar(n) {
+  const b = el('button', { className: 'pedirle', type: 'button', textContent: '▶ Escuchar' });
+  b.addEventListener('click', async () => {
+    try { await reproducir(await audioCifrado(`../voz/encargo-${n}.enc.json`)); }
+    catch { avisar('El audio de esta respuesta aún no está. Ábrela para leerla.'); }
+  });
+  return b;
+}
+function pintarConectar() {
+  $('#conectar').textContent = llave() ? '🔑 Quitar la llave de Mimir de este aparato' : '🔑 Conectar Mimir (para mandar encargos sin copiar y pegar)';
+  if (!llave()) $('#encargos').classList.add('oculto');
+}
+$('#conectar').addEventListener('click', () => {
+  if (llave()) { localStorage.removeItem('jarvis-llave'); pintarConectar(); avisar('Llave quitada. Vuelve el modo copiar y pegar.'); return; }
+  $('#formLlave').classList.toggle('oculto'); $('#llave').focus();
+});
+$('#formLlave').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const v = $('#llave').value.trim(); if (!v) return;
+  localStorage.setItem('jarvis-llave', v);
+  try { await gh(''); $('#formLlave').classList.add('oculto'); $('#llave').value = ''; hablar('Mimir conectado. Cuando quieras, mándame un encargo.', false, 'conectado'); pintarConectar(); cargarEncargos(); }
+  catch (e) { localStorage.removeItem('jarvis-llave'); avisar('Esa llave no sirve: ' + e.message); }
+});
+$('#refrescar').addEventListener('click', cargarEncargos);
+setInterval(() => { if (!document.hidden) cargarEncargos(); }, 45000);
 
 // ---------- la bola (orbe) ----------
 function estado(t) { $('#orbeEstado').textContent = t; }
@@ -433,7 +550,8 @@ function estado(t) { $('#orbeEstado').textContent = t; }
   function cuadro(now) {
     if (cv.clientWidth && cv.clientWidth !== W) medir();
     const t = (now - t0) / 1000;
-    const objetivo = HABLANDO ? .55 + .45 * Math.abs(Math.sin(t * 9) * Math.sin(t * 3.3)) : ESCUCHANDO ? .5 + .2 * Math.sin(t * 6) : .12;
+    if (HABLANDO && ANALIZADOR && AUDIO) { const buf = new Uint8Array(ANALIZADOR.fftSize); ANALIZADOR.getByteTimeDomainData(buf); let m = 0; for (const v of buf) m = Math.max(m, Math.abs(v - 128)); NIVEL = Math.min(1, m / 60); }
+    const objetivo = HABLANDO && ANALIZADOR && AUDIO ? .3 + .7 * NIVEL : HABLANDO ? .55 + .45 * Math.abs(Math.sin(t * 9) * Math.sin(t * 3.3)) : ESCUCHANDO ? .5 + .2 * Math.sin(t * 6) : .12;
     energia += (objetivo - energia) * .12;
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, W);
     const c = W / 2, rr = R * (1 + energia * .08);
