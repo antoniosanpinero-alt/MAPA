@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="../icono-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Audiowide&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Oxanium:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   /* Paleta (Antonio, 19 dic): verde neón, azul lavanda, violeta y casi negro. Cambiarla aquí cambia toda la web.
      --claro es un blanco frío para el texto (no venía en la paleta: hace falta uno para leer bien). */
@@ -21,12 +21,12 @@
     --fondo: #0B0F1A; --fondo-hondo: #070A12; --claro: #EEF1FA; --acento: #56F476; --acento-claro: #56F476; --violeta: #8E44FF; --lavanda: #8DA3DF;
     --tenue: #8DA3DF; --linea: rgba(141, 163, 223, .16); --linea-fuerte: rgba(141, 163, 223, .42);
     --panel: rgba(16, 20, 38, .66);
-    /* Fuentes de Antonio: Ethnocentric (títulos) y Neuropol X (rótulos). Mientras no estén sus archivos en fuentes/,
-       se ven Michroma y Audiowide, que se parecen. */
-    --display: "Ethnocentric", "Michroma", ui-sans-serif, sans-serif;
-    --rotulo: "Neuropol X", "Audiowide", ui-sans-serif, sans-serif;
-    --texto: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-    --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+    /* Fuentes: el logo MIMIR es Ethnocentric convertida en dibujo (la licencia gratis de Typodermic NO deja
+       usar sus fuentes como fuente web, solo como arte fijo). El resto: Michroma y Oxanium, libres (Google Fonts). */
+    --display: "Michroma", ui-sans-serif, sans-serif;
+    --rotulo: "Oxanium", ui-sans-serif, sans-serif;
+    --texto: "Oxanium", ui-sans-serif, system-ui, sans-serif;
+    --mono: "Oxanium", ui-sans-serif, sans-serif;
     --seguro-arriba: env(safe-area-inset-top, 0px); --seguro-abajo: env(safe-area-inset-bottom, 0px);
   }
   * { box-sizing: border-box; }
@@ -43,7 +43,7 @@
   #candado { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px; background: var(--fondo); transition: opacity .5s; }
   #candado.fuera { opacity: 0; pointer-events: none; }
   #candado form { width: min(360px, 100%); text-align: center; }
-  #candado h1 { font: 400 34px/1 var(--display); margin: 22px 0 10px; }
+  #candado h1 { font: 400 34px/1 var(--display); color: var(--claro); margin: 22px 0 10px; }
   #candado h1 i { color: var(--acento); }
   #candado p { color: var(--tenue); margin: 0 0 22px; font-size: 14px; }
   #candado input[type=password] { width: 100%; height: 50px; border-radius: 0; border: 0; border-bottom: 1px solid var(--linea-fuerte); background: transparent;
@@ -58,17 +58,20 @@
   /* ---------- cabecera fija ---------- */
   header { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; gap: 12px;
     padding: calc(12px + var(--seguro-arriba)) 18px 10px; pointer-events: none;
-    background: linear-gradient(var(--fondo-hondo), rgba(7,10,18,0)); }
-  header .marca { font: 400 15px/1 var(--display); letter-spacing: .04em; }
+    background: linear-gradient(rgba(7,10,18,.75), rgba(7,10,18,0)); }
+  header .marca { color: var(--claro); }
+  .logo { display: block; height: 1em; width: auto; }
+  header .marca .logo { height: 15px; }
+  #candado h1 .logo { height: 30px; margin: 0 auto; }
   header .marca i { color: var(--acento); }
   header .sello { margin-left: auto; color: var(--tenue); text-align: right; }
 
   /* ---------- portada ---------- */
-  #portada { position: relative; height: 100svh; min-height: 620px; overflow: hidden;
-    background: radial-gradient(120% 80% at 50% 42%, #1B1442 0, var(--fondo) 45%, var(--fondo-hondo) 100%); }
-  #orbeCaja { position: absolute; inset: 0; cursor: pointer; will-change: transform, opacity; }
+  body { background: radial-gradient(90% 70% at 62% 40%, #1B1442 0, var(--fondo) 55%, var(--fondo-hondo) 100%) fixed; }
+  #portada { position: relative; height: 100svh; min-height: 620px; }
+  #orbeCaja { position: fixed; inset: 0; z-index: 0; cursor: pointer; will-change: transform, opacity; }
   #orbe { width: 100%; height: 100%; display: block; }
-  .reticula { position: absolute; inset: 0; pointer-events: none;
+  .reticula { position: fixed; z-index: 0; inset: 0; pointer-events: none;
     background-image: linear-gradient(var(--linea) 1px, transparent 1px), linear-gradient(90deg, var(--linea) 1px, transparent 1px);
     background-size: 64px 64px; opacity: .25; mask-image: radial-gradient(70% 60% at 50% 45%, transparent 30%, #000 100%); -webkit-mask-image: radial-gradient(70% 60% at 50% 45%, transparent 30%, #000 100%); }
   .esquinas { z-index: 3; position: absolute; inset: calc(64px + var(--seguro-arriba)) 18px auto; display: flex; justify-content: space-between; pointer-events: none; color: var(--tenue); }
@@ -77,20 +80,20 @@
   .esquinas .pista { display: inline-block; margin-top: 8px; opacity: .7; }
   #orbeEstado::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--acento); margin-right: 8px; vertical-align: 1px; animation: latido 2s infinite; }
   @keyframes latido { 50% { opacity: .25; } }
-  #saludo { pointer-events: none; position: absolute; left: 0; right: 0; bottom: 0; padding: 0 18px calc(88px + var(--seguro-abajo)); will-change: transform;
-    background: linear-gradient(rgba(7,10,18,0), rgba(7,10,18,.75) 40%, var(--fondo-hondo)); }
+  #saludo { z-index: 2; pointer-events: none; position: absolute; left: 0; right: 0; bottom: 0; padding: 0 18px calc(88px + var(--seguro-abajo)); will-change: transform;
+    background: linear-gradient(rgba(7,10,18,0), rgba(7,10,18,.55) 55%, rgba(7,10,18,.7)); }
   #saludo .dentro { max-width: 760px; margin: 0 auto; pointer-events: auto; }
   #saludo h1 { font: 400 clamp(26px, 7.2vw, 64px)/1.08 var(--display); margin: 0 0 14px; text-transform: uppercase; }
   #saludo h1 i { color: var(--acento); font-style: normal; }
   #saludo p { margin: 0; color: var(--tenue); font-size: 15px; max-width: 560px; }
   #saludo p b { color: var(--claro); font-weight: 500; }
-  #pedir { display: flex; gap: 6px; margin-top: 18px; padding: 6px; border-radius: 30px; border: 1px solid var(--linea-fuerte);
-    background: rgba(7,10,18,.7); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  #pedir { display: flex; gap: 6px; margin-top: 18px; padding: 6px; border-radius: 30px; border: 1px solid rgba(255,255,255,.16);
+    background: linear-gradient(145deg, rgba(255,255,255,.10), rgba(255,255,255,.03)); backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%); box-shadow: inset 0 1px 0 rgba(255,255,255,.16); }
   #pedir:focus-within { border-color: var(--acento); }
   #pedir input { flex: 1; min-width: 0; height: 46px; border: 0; background: transparent; padding: 0 14px; font-size: 16px; outline: none; }
   #pedir input::placeholder { color: var(--tenue); }
   .acciones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-  .boton { font-family: var(--rotulo); letter-spacing: .04em; height: 46px; padding: 0 18px; border-radius: 23px; border: 1px solid var(--linea-fuerte); background: transparent;
+  .boton { font-family: var(--rotulo); letter-spacing: .04em; height: 46px; padding: 0 18px; border-radius: 23px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.05); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 500; text-decoration: none; transition: background .15s, transform .1s, border-color .15s; flex: none; }
   .boton:hover { border-color: var(--claro); }
   .boton:active { transform: scale(.97); }
@@ -103,7 +106,7 @@
   .bajar { position: absolute; left: 50%; bottom: calc(22px + var(--seguro-abajo)); transform: translateX(-50%); color: var(--tenue); text-decoration: none; display: none; }
 
   /* ---------- secciones ---------- */
-  main { position: relative; z-index: 2; background: var(--fondo-hondo); }
+  main { position: relative; z-index: 2; }
   .seccion { position: relative; max-width: 1180px; margin: 0 auto; padding: 72px 18px 24px; }
   .titulo { position: relative; display: flex; align-items: baseline; gap: 14px; margin: 0 0 26px; will-change: transform; }
   .titulo h2 { font: 400 clamp(34px, 10vw, 96px)/1 var(--display); margin: 0; text-transform: uppercase; }
@@ -113,15 +116,29 @@
     pointer-events: none; white-space: nowrap; will-change: transform; z-index: -1; }
   .rejilla { display: grid; gap: 14px; grid-template-columns: 1fr; }
   .rejilla > * { min-width: 0; }
-  .tarjeta { background: var(--panel); border: 1px solid var(--linea); border-radius: 4px; padding: 18px; position: relative; }
-  .tarjeta::before, .tarjeta::after { content: ""; position: absolute; width: 10px; height: 10px; border: 1px solid var(--linea-fuerte); }
-  .tarjeta::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
-  .tarjeta::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+  /* cristal (glassmorphism): fondo translúcido que desenfoca la galaxia de detrás */
+  .tarjeta { position: relative; background: linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.025));
+    border: 1px solid rgba(255,255,255,.13); border-radius: 20px; padding: 20px;
+    backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 18px 50px rgba(0,0,0,.35); }
   .tarjeta h3 { font-family: var(--rotulo); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--tenue); margin: 0 0 14px; font-weight: 500;
     display: flex; align-items: center; gap: 8px; }
   .tarjeta h3 .cuenta { margin-left: auto; color: var(--acento-claro); font-size: 13px; letter-spacing: 0; }
-  .tarjeta.foco { border-color: rgba(142,68,255,.45); }
+  .tarjeta.foco { border-color: rgba(86,244,118,.35); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 18px 50px rgba(0,0,0,.35); }
   .tarjeta.foco h3 { color: var(--claro); }
+
+  /* ---------- agenda ---------- */
+  .campo { width: 100%; min-width: 0; height: 46px; border-radius: 14px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05);
+    padding: 0 14px; font-size: 16px; outline: none; color: var(--claro); color-scheme: dark; margin-bottom: 10px; }
+  .campo:focus { border-color: var(--acento); }
+  .fila2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+  .fila2 #calFecha { grid-column: 1 / -1; }
+  @media (min-width: 760px) { .fila2 { grid-template-columns: 1.3fr 1fr 1fr; } .fila2 #calFecha { grid-column: auto; } }
+  .marca-check { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--tenue); margin: 2px 0 14px; }
+  .nota { font-size: 13px; color: var(--tenue); margin: 16px 0 0; }
+  .nota b { color: var(--claro); font-weight: 500; }
+  .dia { font: 600 11px var(--rotulo); letter-spacing: .14em; text-transform: uppercase; color: var(--acento); padding: 14px 0 4px; border: 0 !important; }
+  ul.lista li.dia:first-child { padding-top: 0; }
 
   /* ---------- encargos ---------- */
   #encargos .encabezado { display: flex; align-items: center; margin-bottom: 10px; }
@@ -150,15 +167,15 @@
 
   /* ---------- navegación ---------- */
   nav#pestanas { position: fixed; left: 50%; bottom: calc(12px + var(--seguro-abajo)); transform: translateX(-50%); z-index: 30;
-    display: flex; gap: 2px; padding: 5px; border-radius: 28px; background: rgba(7,10,18,.88); border: 1px solid var(--linea);
-    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); max-width: calc(100vw - 16px); }
-  nav#pestanas a { font-family: var(--rotulo); height: 42px; padding: 0 11px; border-radius: 21px; white-space: nowrap; font-size: 12.5px; color: var(--tenue); text-decoration: none;
+    display: flex; gap: 2px; padding: 5px; border-radius: 28px; background: rgba(22,26,48,.45); border: 1px solid rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 12px 30px rgba(0,0,0,.35);
+    backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%); max-width: calc(100vw - 16px); }
+  nav#pestanas a { font-family: var(--rotulo); height: 42px; padding: 0 9px; border-radius: 21px; white-space: nowrap; font-size: 12.5px; color: var(--tenue); text-decoration: none;
     display: inline-flex; align-items: center; transition: background .2s, color .2s; }
   nav#pestanas a.activa { background: var(--claro); color: var(--fondo); font-weight: 600; }
 
   /* ---------- listas ---------- */
   ul.lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
-  ul.lista li { padding: 13px 0; border-top: 1px solid var(--linea); }
+  ul.lista li { padding: 13px 0; border-top: 1px solid rgba(255,255,255,.08); }
   ul.lista li:first-child { border-top: 0; padding-top: 2px; }
   ul.lista li .t { display: block; font-size: 15px; }
   ul.lista li .m { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 7px; font: 12px var(--mono); color: var(--tenue); align-items: center; }
@@ -178,7 +195,7 @@
     .rejilla.tres { grid-template-columns: 1.3fr 1fr 1fr; align-items: start; }
     .rejilla.dos { grid-template-columns: repeat(2, 1fr); align-items: start; }
     .bajar { display: block; }
-    #saludo { padding: 0 0 120px 6vw; top: 0; display: flex; align-items: flex-end; background: linear-gradient(90deg, rgba(7,10,18,.85), rgba(7,10,18,.35) 45%, rgba(7,10,18,0) 70%); }
+    #saludo { padding: 0 0 120px 6vw; top: 0; display: flex; align-items: flex-end; background: linear-gradient(90deg, rgba(7,10,18,.7), rgba(7,10,18,.2) 45%, rgba(7,10,18,0) 70%); }
     #saludo .dentro { margin: 0; max-width: 600px; }
     #saludo h1 { font-size: clamp(40px, 4.4vw, 70px); }
   }
@@ -189,7 +206,7 @@
 <div id="candado">
   <form id="formClave" autocomplete="off">
     <div class="semilla" aria-hidden="true"></div>
-    <h1>Mimir<i>.</i></h1>
+    <h1><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 276 4219 669" fill="currentColor" role="img" aria-label="Mimir"><path d="M418 336C394 292 358 265 305 265C253 265 206 295 188 357L15 945H218L281 712C301 637 316 581 326 528C347 573 371 620 420 712L510 881C545 947 579 956 629 956C679 956 713 947 748 881L838 713C884 626 909 575 931 528C942 582 956 636 977 712L1040 945H1246L1077 357C1059 295 1013 265 961 265C907 265 871 293 847 336L740 526C681 629 655 678 633 725C610 678 584 628 525 525Z M1532 276H1325V945H1532Z M2016 336C1992 292 1956 265 1903 265C1851 265 1804 295 1786 357L1613 945H1816L1879 712C1899 637 1914 581 1924 528C1945 573 1969 620 2018 712L2108 881C2143 947 2177 956 2227 956C2277 956 2311 947 2346 881L2436 713C2482 626 2507 575 2529 528C2540 582 2554 636 2575 712L2638 945H2844L2675 357C2657 295 2611 265 2559 265C2505 265 2469 293 2445 336L2338 526C2279 629 2253 678 2231 725C2208 678 2182 628 2123 525Z M3130 276H2923V945H3130Z M4085 815C4039 768 4014 744 3991 727C4101 705 4166 619 4166 515C4166 324 3974 276 3822 276H3392L3257 450H3839C3910 450 3953 476 3953 528C3953 574 3903 603 3839 603H3257V945H3464V768H3782L3931 945H4208Z"/></svg></h1>
     <p>Es la misma contraseña que la del mapa "Tu cerebro".</p>
     <input id="clave" type="password" placeholder="Contraseña" aria-label="Contraseña" autocomplete="current-password">
     <button type="submit">Abrir</button>
@@ -200,7 +217,7 @@
 
 <div id="app" class="oculto">
   <header>
-    <div class="marca">Mimir<i>.</i></div>
+    <div class="marca"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 276 4219 669" fill="currentColor" role="img" aria-label="Mimir"><path d="M418 336C394 292 358 265 305 265C253 265 206 295 188 357L15 945H218L281 712C301 637 316 581 326 528C347 573 371 620 420 712L510 881C545 947 579 956 629 956C679 956 713 947 748 881L838 713C884 626 909 575 931 528C942 582 956 636 977 712L1040 945H1246L1077 357C1059 295 1013 265 961 265C907 265 871 293 847 336L740 526C681 629 655 678 633 725C610 678 584 628 525 525Z M1532 276H1325V945H1532Z M2016 336C1992 292 1956 265 1903 265C1851 265 1804 295 1786 357L1613 945H1816L1879 712C1899 637 1914 581 1924 528C1945 573 1969 620 2018 712L2108 881C2143 947 2177 956 2227 956C2277 956 2311 947 2346 881L2436 713C2482 626 2507 575 2529 528C2540 582 2554 636 2575 712L2638 945H2844L2675 357C2657 295 2611 265 2559 265C2505 265 2469 293 2445 336L2338 526C2279 629 2253 678 2231 725C2208 678 2182 628 2123 525Z M3130 276H2923V945H3130Z M4085 815C4039 768 4014 744 3991 727C4101 705 4166 619 4166 515C4166 324 3974 276 3822 276H3392L3257 450H3839C3910 450 3953 476 3953 528C3953 574 3903 603 3839 603H3257V945H3464V768H3782L3931 945H4208Z"/></svg></div>
     <div class="sello mono" id="sello"></div>
   </header>
 
@@ -236,6 +253,31 @@
         <div class="tarjeta foco" data-p=".03"><h3>Decides tú <span class="cuenta" id="nDecides"></span></h3><ul class="lista" id="decides"></ul></div>
         <div class="tarjeta" data-p=".06"><h3>Bloqueado o esperando <span class="cuenta" id="nBloq"></span></h3><ul class="lista" id="bloqueado"></ul></div>
         <div class="tarjeta" data-p=".09"><h3>Claude, últimas 24 h <span class="cuenta" id="nAnoche"></span></h3><ul class="lista" id="anoche"></ul></div>
+      </div>
+    </section>
+
+    <section class="seccion" id="agenda">
+      <div class="titulo" data-p=".08"><h2>Agenda<i>.</i></h2><span class="mono">tu google calendar</span></div>
+      <div class="rejilla dos">
+        <div class="tarjeta" data-p=".03">
+          <h3>Próximos 7 días <button type="button" class="pedirle" id="calRefrescar">Actualizar</button></h3>
+          <ul class="lista" id="calEventos"><li class="vacio">Conecta tu Google Calendar para ver aquí tus eventos.</li></ul>
+          <button type="button" class="boton lleno" id="calConectar" style="margin-top:14px">Conectar Google Calendar</button>
+        </div>
+        <div class="tarjeta" data-p=".07">
+          <h3>Nuevo evento</h3>
+          <form id="calNuevo" autocomplete="off">
+            <input id="calTitulo" class="campo" type="text" placeholder="Qué (ej. Grabar beat nuevo)" aria-label="Título del evento" required>
+            <div class="fila2">
+              <input id="calFecha" class="campo" type="date" aria-label="Día" required>
+              <input id="calHora" class="campo" type="time" aria-label="Hora (vacío = todo el día)">
+              <select id="calDura" class="campo" aria-label="Duración"><option value="15">15 min</option><option value="30">30 min</option><option value="60" selected>1 h</option><option value="120">2 h</option><option value="240">4 h</option></select>
+            </div>
+            <label class="marca-check"><input id="calAlarma" type="checkbox" checked> Avisarme en el móvil (a la hora y 10 min antes)</label>
+            <button class="boton lleno" type="submit">Guardar en el calendario</button>
+          </form>
+          <p class="nota">¿Una <b>alarma de verdad</b> que suene aunque el móvil esté en silencio? Díselo a la app de Claude en Android ("pon una alarma a las 7:30"): ella sí puede ponerla.</p>
+        </div>
       </div>
     </section>
 
@@ -294,6 +336,7 @@
 <nav id="pestanas" class="oculto" aria-label="Secciones">
   <a href="#portada" class="activa">Mimir</a>
   <a href="#hoy">Hoy</a>
+  <a href="#agenda">Agenda</a>
   <a href="#encargosSec">Encargos</a>
   <a href="#motoresSec">Motores</a>
   <a href="#tablero">Tablero</a>
@@ -480,7 +523,7 @@ async function leer() {
   catch { vozNavegador(D && D.textoDia || textoDelDia()); }
 }
 $('#leer').addEventListener('click', leer);
-$('#orbeCaja').addEventListener('click', () => { location.href = '../'; });   // la flor lleva al cerebro
+$('#orbeCaja').addEventListener('click', () => { if (scrollY < innerHeight * .5) location.href = '../'; });   // la flor lleva al cerebro (desde la portada)
 if ('speechSynthesis' in window) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); }
 
 // ---------- Mimir: dictado ----------
@@ -513,8 +556,9 @@ function contexto() {
     `- Decido yo: ${D.decides.slice(0, 6).map(t => corto(t.texto, 100)).join(' | ') || 'nada'}.`,
     `- PR abiertos: ${D.prs.map(p => `${p.repo} #${p.numero} ${p.titulo}`).join(' | ') || 'ninguno'}.`,
     `- Bloqueado/esperando: ${D.bloqueado.map(t => corto(t.texto, 100)).join(' | ') || 'nada'}.`,
+    EVENTOS.length ? `- Mi agenda (7 días): ${EVENTOS.slice(0, 10).map(e => `${(e.start.dateTime || e.start.date).slice(0, 16).replace('T', ' ')} ${e.summary || ''}`).join(' | ')}.` : '',
     'Regla: no inventes cifras ni estados; si falta un dato, dilo. Pide mi sí antes de algo que no se pueda deshacer.'
-  ].join('\n');
+  ].filter(Boolean).join('\n');
 }
 async function enviarAClaude(peticion) {
   const texto = `${peticion}\n\n${contexto()}`;
@@ -644,6 +688,96 @@ $('#refrescar').addEventListener('click', cargarEncargos);
 setInterval(() => { if (!document.hidden) cargarEncargos(); }, 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) cargarEncargos(); });
 
+// ---------- Agenda: Google Calendar ----------
+// El ID de cliente NO es secreto: solo dice a Google "esta web es Mimir". El permiso lo das tú al pulsar Conectar.
+// La llave que devuelve Google dura 1 hora y se guarda solo en esta pestaña (nunca en GitHub).
+const GOOGLE_CLIENT_ID = '';
+const CAL = 'https://www.googleapis.com/calendar/v3/calendars/primary/events';
+let GTOKEN = sessionStorage.getItem('mimir-gtoken') || '', GEXP = Number(sessionStorage.getItem('mimir-gexp') || 0);
+const calListo = () => GTOKEN && Date.now() < GEXP;
+function cargarGIS() {
+  return new Promise((ok, ko) => {
+    if (window.google && google.accounts && google.accounts.oauth2) return ok();
+    const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
+    sc.onload = () => ok(); sc.onerror = () => ko(new Error('no se pudo cargar Google')); document.head.append(sc);
+  });
+}
+async function conectarCalendar() {
+  if (!GOOGLE_CLIENT_ID) { avisar('Falta el ID de cliente de Google: pásaselo a Claude.'); return false; }
+  await cargarGIS();
+  return new Promise(ok => {
+    const cliente = google.accounts.oauth2.initTokenClient({ client_id: GOOGLE_CLIENT_ID, scope: 'https://www.googleapis.com/auth/calendar.events',
+      callback: r => {
+        if (r.error) { avisar('Google no dio permiso: ' + r.error); return ok(false); }
+        GTOKEN = r.access_token; GEXP = Date.now() + (Number(r.expires_in || 3600) - 60) * 1000;
+        sessionStorage.setItem('mimir-gtoken', GTOKEN); sessionStorage.setItem('mimir-gexp', String(GEXP)); localStorage.setItem('mimir-calendar', '1');
+        ok(true);
+      },
+      error_callback: e => { avisar('Conexión con Google cancelada.'); ok(false); } });
+    cliente.requestAccessToken({ prompt: localStorage.getItem('mimir-calendar') ? '' : 'consent' });
+  });
+}
+async function gcal(ruta = '', opciones = {}) {
+  if (!calListo() && !(await conectarCalendar())) throw new Error('sin conexión con Google');
+  const r = await fetch(CAL + ruta, { ...opciones, headers: { Authorization: 'Bearer ' + GTOKEN, ...(opciones.body ? { 'Content-Type': 'application/json' } : {}) } });
+  if (r.status === 401) { GTOKEN = ''; sessionStorage.removeItem('mimir-gtoken'); throw new Error('la sesión de Google caducó; pulsa Conectar otra vez'); }
+  if (!r.ok) throw new Error('Google respondió ' + r.status);
+  return r.status === 204 ? null : r.json();
+}
+const fechaMadrid = (d, o) => new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', ...o }).format(d);
+const diaClave = d => fechaMadrid(d, { year: 'numeric', month: '2-digit', day: '2-digit' });
+let EVENTOS = [];
+async function cargarAgenda() {
+  const ul = $('#calEventos');
+  try {
+    const desde = new Date(); desde.setHours(0, 0, 0, 0);
+    const hasta = new Date(desde.getTime() + 7 * 86400000);
+    const j = await gcal(`?singleEvents=true&orderBy=startTime&maxResults=40&timeMin=${encodeURIComponent(desde.toISOString())}&timeMax=${encodeURIComponent(hasta.toISOString())}`);
+    EVENTOS = j.items || [];
+    $('#calConectar').classList.add('oculto');
+    ul.textContent = '';
+    if (!EVENTOS.length) { ul.append(el('li', { className: 'vacio', textContent: 'Nada en los próximos 7 días. Semana libre para producir.' })); return; }
+    const hoy = diaClave(new Date()), manana = diaClave(new Date(Date.now() + 86400000));
+    let ultimo = '';
+    for (const ev of EVENTOS) {
+      const todoDia = !ev.start.dateTime, ini = new Date(ev.start.dateTime || ev.start.date + 'T00:00:00');
+      const k = diaClave(ini);
+      if (k !== ultimo) { ultimo = k; ul.append(el('li', { className: 'dia', textContent: k === hoy ? 'Hoy' : k === manana ? 'Mañana' : fechaMadrid(ini, { weekday: 'long', day: 'numeric', month: 'short' }) })); }
+      ul.append(el('li', {}, el('a', { className: 't', href: ev.htmlLink, target: '_blank', rel: 'noopener', textContent: ev.summary || '(sin título)' }),
+        meta(chip(todoDia ? 'todo el día' : fechaMadrid(ini, { hour: '2-digit', minute: '2-digit' }), 'verde'), ev.location && el('span', { textContent: ev.location }))));
+    }
+  } catch (e) {
+    ul.textContent = ''; ul.append(el('li', { className: 'vacio', textContent: 'No pude leer tu calendario: ' + e.message }));
+    $('#calConectar').classList.remove('oculto');
+  }
+}
+$('#calConectar').addEventListener('click', async () => { if (await conectarCalendar()) cargarAgenda(); });
+$('#calRefrescar').addEventListener('click', cargarAgenda);
+$('#calFecha').value = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+$('#calNuevo').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const titulo = $('#calTitulo').value.trim(), dia = $('#calFecha').value, hora = $('#calHora').value, dura = Number($('#calDura').value);
+  if (!titulo || !dia) return;
+  let cuerpo;
+  if (hora) {
+    const [h, m] = hora.split(':').map(Number), fin = h * 60 + m + dura;
+    const finDia = new Date(dia + 'T00:00:00'); finDia.setMinutes(fin);
+    const pad = n => String(n).padStart(2, '0');
+    const finTxt = `${finDia.getFullYear()}-${pad(finDia.getMonth() + 1)}-${pad(finDia.getDate())}T${pad(finDia.getHours())}:${pad(finDia.getMinutes())}:00`;
+    cuerpo = { summary: titulo, start: { dateTime: `${dia}T${hora}:00`, timeZone: 'Europe/Madrid' }, end: { dateTime: finTxt, timeZone: 'Europe/Madrid' } };
+  } else {
+    const sig = new Date(dia + 'T12:00:00'); sig.setDate(sig.getDate() + 1);
+    cuerpo = { summary: titulo, start: { date: dia }, end: { date: sig.toLocaleDateString('sv-SE') } };
+  }
+  cuerpo.reminders = $('#calAlarma').checked ? { useDefault: false, overrides: [{ method: 'popup', minutes: 0 }, { method: 'popup', minutes: 10 }] } : { useDefault: true };
+  cuerpo.description = 'Creado desde Mimir.';
+  try { await gcal('', { method: 'POST', body: JSON.stringify(cuerpo) }); avisar('✅ Guardado en tu calendario: ' + titulo); $('#calTitulo').value = ''; cargarAgenda(); }
+  catch (e) { avisar('No pude guardarlo: ' + e.message); }
+});
+if (!GOOGLE_CLIENT_ID) { $('#calConectar').textContent = 'Conectar Google Calendar (falta el ID)'; }
+else if (calListo()) cargarAgenda();
+else if (localStorage.getItem('mimir-calendar')) $('#calEventos').firstChild.textContent = 'Pulsa Conectar para ver tu agenda (Google pide permiso cada hora).';
+
 // ---------- reloj (hora de Madrid) ----------
 function estado(t) { $('#orbeEstado').textContent = t; }
 (function reloj() {
@@ -671,6 +805,7 @@ function estado(t) { $('#orbeEstado').textContent = t; }
     hilos.push({ th, largo, giro: interior ? -(.9 + azar() * .5) : (.75 + azar() * .45), fase: azar() * 6.28,
       tono: interior ? Math.floor(azar() * 3) : Math.min(TONOS.length - 1, Math.floor(1 + azar() * 2 + (1 - petalo) * 3 * azar() + petalo * azar() * 2.5)) });
   }
+  const estrellas = Array.from({ length: movil ? 160 : 320 }, () => ({ x: azar(), y: azar(), r: .3 + azar() * azar() * 1.6, f: azar() * 6.28, c: azar() < .2 ? '142,68,255' : azar() < .4 ? '141,163,223' : '238,241,250' }));
   const chispas = Array.from({ length: movil ? 70 : 140 }, () => ({ h: Math.floor(azar() * HILOS), v: .2 + azar() * .6, d: azar() }));
   let W = 0, H = 0, dpr = 1, R = 0;
   function medir() { dpr = Math.min(movil ? 1.25 : 2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; R = movil ? Math.min(W * .82, H * .4) : Math.min(W * .36, H * .62); }
@@ -704,6 +839,7 @@ function estado(t) { $('#orbeEstado').textContent = t; }
     energia += (objetivo - energia) * .1;
     const abre = .92 + energia * .22 + .03 * Math.sin(t * .6);
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+    for (const e of estrellas) { cx.fillStyle = `rgba(${e.c},${.25 + .55 * (.5 + .5 * Math.sin(t * 1.3 + e.f))})`; cx.fillRect(e.x * W, e.y * H, e.r, e.r); }
     const c = movil ? [W / 2, H * .36] : [W * .64, H * .5]; CENTRO = c;
     // el puntero tira de las puntas (como un imán suave) y se suelta poco a poco
     const dist = Math.hypot(raton.x, raton.y), cerca = raton.dentro ? Math.max(0, 1 - dist / (R * 1.6)) : 0;
@@ -752,8 +888,9 @@ function estado(t) { $('#orbeEstado').textContent = t; }
     pendiente = false;
     const y = scrollY, alto = innerHeight;
     const p = Math.min(1, y / alto);
-    flor.style.transform = `translateY(${y * .45}px) scale(${1 + p * .25}) rotate(${p * 12}deg)`;
-    flor.style.opacity = 1 - p * .9;
+    const g = y / alto;   // la flor se queda detrás como una galaxia: gira y crece despacio, y se atenúa un poco
+    flor.style.transform = `scale(${1 + Math.min(g, 3) * .12}) rotate(${g * 18}deg)`;
+    flor.style.opacity = 1 - Math.min(p, 1) * .45;
     saludo.style.transform = `translateY(${y * .15}px)`;
     for (const c of capas) {
       const r = c.getBoundingClientRect();
