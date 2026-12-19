@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0b0f1a">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Mapa · Cerebro</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icono-192.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Ccircle cx='24' cy='30' r='13' fill='none' stroke='%237dff2e' stroke-width='3'/%3E%3Ccircle cx='40' cy='30' r='13' fill='none' stroke='%2339ff14' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Ccircle cx='24' cy='30' r='13' fill='none' stroke='%2356f476' stroke-width='3'/%3E%3Ccircle cx='40' cy='30' r='13' fill='none' stroke='%238e44ff' stroke-width='3'/%3E%3C/svg%3E">
 <style>
   :root {
-    --fondo: #000000;
-    --cian: #7dff2e;
-    --violeta: #b48bff;
-    --texto: #e8f6ff;
-    --tenue: #8aa3b8;
-    --panel: rgba(6, 10, 8, .82);
-    --borde: rgba(125, 255, 46, .22);
+    --fondo: #0b0f1a;
+    --cian: #56f476;
+    --violeta: #8e44ff;
+    --texto: #eef1fa;
+    --tenue: #8da3df;
+    --panel: rgba(11, 15, 26, .84);
+    --borde: rgba(86, 244, 118, .22);
     --seguro-abajo: env(safe-area-inset-bottom, 0px);
     --seguro-arriba: env(safe-area-inset-top, 0px);
   }
@@ -46,14 +46,14 @@
   .etiqueta { font-size: 12px; line-height: 1.2; text-align: center; max-width: 96px; color: var(--texto);
     text-shadow: 0 1px 6px #000, 0 0 2px #000; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
   .insignia { position: absolute; top: -4px; right: -6px; min-width: 20px; height: 20px; border-radius: 10px; padding: 0 5px;
-    font-size: 11px; font-weight: 600; display: grid; place-items: center; background: #060a06; border: 1px solid var(--c); color: white; }
+    font-size: 11px; font-weight: 600; display: grid; place-items: center; background: #0b0f1a; border: 1px solid var(--c); color: white; }
   .nodo.centro { width: 140px; margin-left: -70px; margin-top: -36px; }
   .nodo.centro .orbe { width: 72px; height: 72px; }
   .nodo.centro .orbe svg { width: 32px; height: 32px; }
   .nodo.centro .etiqueta { font-size: 14px; font-weight: 600; max-width: 140px; }
   .nodo.mas .orbe { background: rgba(255,255,255,.06); box-shadow: 0 0 0 1px rgba(255,255,255,.35); }
   .anillo { position: absolute; inset: -6px; border-radius: 50%;
-    background: conic-gradient(#5dffb0 calc(var(--p) * 1turn), rgba(255,255,255,.12) 0);
+    background: conic-gradient(#56f476 calc(var(--p) * 1turn), rgba(255,255,255,.12) 0);
     -webkit-mask: radial-gradient(circle, transparent 62%, #000 63%); mask: radial-gradient(circle, transparent 62%, #000 63%); }
 
   /* barra superior */
@@ -80,7 +80,7 @@
   #ficha .fila { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; }
   #ficha a { color: var(--cian); }
   .barra { height: 6px; border-radius: 3px; background: rgba(255,255,255,.1); overflow: hidden; margin-top: 8px; }
-  .barra i { display: block; height: 100%; background: linear-gradient(90deg, #5dffb0, var(--cian)); border-radius: 3px; }
+  .barra i { display: block; height: 100%; background: linear-gradient(90deg, #56f476, var(--cian)); border-radius: 3px; }
 
   /* hoja de detalle */
   #velo { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 8; opacity: 0; pointer-events: none; transition: opacity .3s; }
@@ -96,11 +96,11 @@
   #hoja .meta { font-size: 13px; color: var(--tenue); }
   #hoja .chip { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; margin: 2px 4px 2px 0; border: 1px solid var(--borde); color: var(--texto); }
   #hoja .acciones { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
-  #hoja .acciones a, #hoja .acciones button { flex: 1; min-width: 140px; text-align: center; text-decoration: none; padding: 12px; border-radius: 12px; background: rgba(125,255,46,.12); border: 1px solid var(--borde); color: var(--texto); cursor: pointer; }
-  code.ruta { display: block; font-size: 12px; color: var(--cian); background: rgba(125,255,46,.06); padding: 8px 10px; border-radius: 8px; word-break: break-all; margin-top: 8px; }
+  #hoja .acciones a, #hoja .acciones button { flex: 1; min-width: 140px; text-align: center; text-decoration: none; padding: 12px; border-radius: 12px; background: rgba(86,244,118,.12); border: 1px solid var(--borde); color: var(--texto); cursor: pointer; }
+  code.ruta { display: block; font-size: 12px; color: var(--cian); background: rgba(86,244,118,.06); padding: 8px 10px; border-radius: 8px; word-break: break-all; margin-top: 8px; }
 
   /* buscador */
-  #buscador { position: fixed; inset: 0; z-index: 10; background: #000000f2; display: none; flex-direction: column;
+  #buscador { position: fixed; inset: 0; z-index: 10; background: #0b0f1af2; display: none; flex-direction: column;
     padding: calc(12px + var(--seguro-arriba)) 12px 12px; }
   #buscador.visible { display: flex; }
   #buscador .caja { display: flex; gap: 8px; }
@@ -112,22 +112,22 @@
   #resultados small { display: block; color: var(--tenue); font-size: 12px; word-break: break-all; }
 
   /* candado */
-  #candado { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at 50% 40%, #07140a 0%, #000 70%); }
+  #candado { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at 50% 40%, #151033 0%, #0b0f1a 70%); }
   #candado.fuera { display: none; }
   #candado form { width: 100%; max-width: 340px; text-align: center; }
   #candado h1 { font-size: 22px; margin: 18px 0 6px; letter-spacing: .02em; }
   #candado p { color: var(--tenue); margin: 0 0 18px; font-size: 14px; }
   #candado input[type=password] { width: 100%; height: 48px; border-radius: 24px; border: 1px solid var(--borde); background: var(--panel); color: var(--texto); padding: 0 18px; font-size: 16px; outline: none; text-align: center; }
-  #candado input[type=password]:focus { border-color: var(--cian); box-shadow: 0 0 0 3px #7dff2e22; }
+  #candado input[type=password]:focus { border-color: var(--cian); box-shadow: 0 0 0 3px #56f47622; }
   #candado button[type=submit] { margin-top: 12px; width: 100%; height: 48px; border-radius: 24px; border: 0; cursor: pointer; font-weight: 600;
-    background: linear-gradient(90deg, var(--cian), #39ff14); color: #031005; }
+    background: linear-gradient(90deg, var(--cian), #8e44ff); color: #0b0f1a; }
   #candado label { display: flex; gap: 8px; justify-content: center; align-items: center; margin-top: 12px; color: var(--tenue); font-size: 13px; }
   #candado .error { color: #ff8a9a; min-height: 20px; margin-top: 10px; font-size: 13px; }
-  .logo { width: 72px; height: 72px; margin: 0 auto; border-radius: 50%; box-shadow: 0 0 40px #7dff2e55, inset 0 0 20px #7dff2e55; border: 1px solid #7dff2e66; display: grid; place-items: center; }
+  .logo { width: 72px; height: 72px; margin: 0 auto; border-radius: 50%; box-shadow: 0 0 40px #56f47655, inset 0 0 20px #56f47655; border: 1px solid #56f47666; display: grid; place-items: center; }
   .logo svg { width: 38px; height: 38px; stroke: var(--cian); fill: none; stroke-width: 1.6; }
 
   #pista { position: fixed; left: 0; right: 0; bottom: calc(14% + var(--seguro-abajo)); text-align: center; z-index: 4; pointer-events: none; color: var(--cian);
-    font-size: 13px; letter-spacing: .18em; text-transform: uppercase; opacity: .85; transition: opacity .5s; text-shadow: 0 0 12px #7dff2e; }
+    font-size: 13px; letter-spacing: .18em; text-transform: uppercase; opacity: .85; transition: opacity .5s; text-shadow: 0 0 12px #56f476; }
   #pista.oculta { opacity: 0; }
   #sello { position: fixed; right: 12px; top: calc(58px + var(--seguro-arriba)); z-index: 4; font-size: 11px; color: #5c768c; pointer-events: none; text-align: right; }
 
@@ -139,6 +139,9 @@
 <div id="nodos" role="group" aria-label="Mapa de nodos"></div>
 
 <header id="arriba">
+  <a class="boton" id="btnMimir" href="panel/" aria-label="Volver a Mimir" title="Volver a Mimir" style="text-decoration:none;display:inline-grid;place-items:center">
+    <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+  </a>
   <button class="boton" id="btnInicio" aria-label="Volver al cerebro">
     <svg viewBox="0 0 24 24"><path d="M9 4.5a3 3 0 0 0-3 3 3 3 0 0 0-2 5.2A3 3 0 0 0 7 17a2.5 2.5 0 0 0 5 .5V5.5A2.5 2.5 0 0 0 9 4.5z"/><path d="M15 4.5a3 3 0 0 1 3 3 3 3 0 0 1 2 5.2A3 3 0 0 1 17 17a2.5 2.5 0 0 1-5 .5"/></svg>
   </button>
@@ -189,10 +192,10 @@ let W = 0, H = 0, DPR = 1;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const COLORES = {
-  raiz: '#7dff2e', area: '#7dff2e', repo: '#b48bff', carpeta: '#4fa8ff', archivo: '#9fb7c9',
+  raiz: '#56f476', area: '#56f476', repo: '#8e44ff', carpeta: '#8da3df', archivo: '#9fb7c9',
   equipo: '#ffb86b', grupo: '#ffd166', tarea: '#ffd166',
-  'g:P1': '#ff6b8b', 'g:P2': '#ffb86b', 'g:P3': '#6bb8ff', 'g:Hecho': '#5dffb0', 'g:En curso': '#c38bff', 'g:Bloqueado': '#ff4d6d', 'g:Pendiente': '#8a95a8', 'g:Claude': '#7dff2e', 'g:Nocturno': '#6b7dff', 'g:Rastro': '#4fe3ff',
-  'a:motor': '#b48bff', 'a:planning': '#ffd166', 'a:hub': '#7dff2e', 'a:pc': '#ffb86b', 'a:repo': '#8f9bff', 'a:rastro': '#4fe3ff'
+  'g:P1': '#ff6b8b', 'g:P2': '#ffb86b', 'g:P3': '#6bb8ff', 'g:Hecho': '#56f476', 'g:En curso': '#a777ff', 'g:Bloqueado': '#ff4d6d', 'g:Pendiente': '#8a95a8', 'g:Claude': '#56f476', 'g:Nocturno': '#6b7dff', 'g:Rastro': '#7fd8ff',
+  'a:motor': '#8e44ff', 'a:planning': '#ffd166', 'a:hub': '#56f476', 'a:pc': '#ffb86b', 'a:repo': '#8da3df', 'a:rastro': '#7fd8ff'
 };
 const ICONOS = {
   motor: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="4"/>',
@@ -503,7 +506,7 @@ let nebulosa = null;
 function crearNebulosa() {
   nebulosa = document.createElement('canvas'); nebulosa.width = W; nebulosa.height = H;
   const g = nebulosa.getContext('2d');
-  const manchas = [[.2, .25, '#140a26'], [.85, .7, '#06141c'], [.5, .55, '#06140a']];
+  const manchas = [[.2, .25, '#1c0f3a'], [.85, .7, '#0d1330'], [.5, .55, '#0b1a2a']];
   for (const [x, y, c] of manchas) {
     const r = Math.max(W, H) * (.35 + Math.random() * .25);
     const gr = g.createRadialGradient(x * W, y * H, 0, x * W, y * H, r);
@@ -572,15 +575,15 @@ function dibujarCerebro(t, cx, cy, R, alfa) {
   ctx.globalCompositeOperation = 'lighter';
   // halo y proyector
   const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.6);
-  halo.addColorStop(0, `rgba(125,255,46,${.16 * alfa})`); halo.addColorStop(1, 'rgba(125,255,46,0)');
+  halo.addColorStop(0, `rgba(86,244,118,${.16 * alfa})`); halo.addColorStop(1, 'rgba(86,244,118,0)');
   ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy, R * 1.6, 0, Math.PI * 2); ctx.fill();
   const py = cy + R * 1.05;
   for (let k = 0; k < 3; k++) {
-    ctx.strokeStyle = `rgba(125,255,46,${(.35 - k * .1) * alfa})`; ctx.lineWidth = 1.2;
+    ctx.strokeStyle = `rgba(86,244,118,${(.35 - k * .1) * alfa})`; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.ellipse(cx, py, R * (.7 + k * .22), R * (.12 + k * .04), 0, 0, Math.PI * 2); ctx.stroke();
   }
   const cono = ctx.createLinearGradient(0, py, 0, cy - R);
-  cono.addColorStop(0, `rgba(125,255,46,${.12 * alfa})`); cono.addColorStop(1, 'rgba(125,255,46,0)');
+  cono.addColorStop(0, `rgba(86,244,118,${.12 * alfa})`); cono.addColorStop(1, 'rgba(86,244,118,0)');
   ctx.fillStyle = cono; ctx.beginPath(); ctx.moveTo(cx - R * .7, py); ctx.lineTo(cx - R * 1.2, cy - R); ctx.lineTo(cx + R * 1.2, cy - R); ctx.lineTo(cx + R * .7, py); ctx.fill();
 
   // puntos
@@ -590,7 +593,7 @@ function dibujarCerebro(t, cx, cy, R, alfa) {
     const prof = (1.2 - q.z) / 2.2;
     const enBarrido = Math.abs(p.y - barrido) < .05 ? 1 : 0;
     const brillo = (.25 + prof * .6 + enBarrido * .8) * alfa * (.75 + .25 * Math.sin(t * .003 + p.b * 20));
-    const col = p.tipo ? '200,255,40' : (p.lado < 0 ? '125,255,46' : '57,255,20');
+    const col = p.tipo ? '141,163,223' : (p.lado < 0 ? '86,244,118' : '142,68,255');
     ctx.fillStyle = `rgba(${col},${Math.min(1, brillo)})`;
     const r = (p.tipo ? .9 : 1.1) * q.persp * (R / 120);
     ctx.fillRect(q.x - r / 2, q.y - r / 2, r, r);
@@ -610,7 +613,7 @@ function dibujarCerebro(t, cx, cy, R, alfa) {
   // núcleo de luz cuando se abre
   if (abierto > .02) {
     const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * .5 * abierto);
-    g.addColorStop(0, `rgba(230,255,200,${.5 * abierto * alfa})`); g.addColorStop(1, 'rgba(125,255,46,0)');
+    g.addColorStop(0, `rgba(238,241,250,${.5 * abierto * alfa})`); g.addColorStop(1, 'rgba(86,244,118,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * .5 * abierto, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
@@ -628,7 +631,7 @@ function flecha(x1, y1, x2, y2, color, alfa, t, desfase) {
   ctx.save();
   ctx.globalAlpha = alfa;
   const g = ctx.createLinearGradient(ax, ay, bx, by);
-  g.addColorStop(0, 'rgba(125,255,46,.15)'); g.addColorStop(1, color);
+  g.addColorStop(0, 'rgba(86,244,118,.15)'); g.addColorStop(1, color);
   ctx.strokeStyle = g; ctx.lineWidth = 1.4;
   ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(mx, my, bx, by); ctx.stroke();
   // pulso que viaja
@@ -649,7 +652,7 @@ function flecha(x1, y1, x2, y2, color, alfa, t, desfase) {
 function marco(t) {
   reloj = t;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#0b0f1a'; ctx.fillRect(0, 0, W, H);
   if (nebulosa) ctx.drawImage(nebulosa, 0, 0, W, H);
   // estrellas con un poco de deriva
   for (const e of estrellas) {
@@ -688,7 +691,7 @@ function marco(t) {
   requestAnimationFrame(marco);
 }
 const brain = { R: 0, alfa: 1 };
-function getColor(v) { return v.el.style.getPropertyValue('--c') || '#7dff2e'; }
+function getColor(v) { return v.el.style.getPropertyValue('--c') || '#56f476'; }
 
 // tocar el cerebro
 lienzo.addEventListener('click', ev => {
