@@ -108,8 +108,8 @@
   /* ---------- secciones ---------- */
   main { position: relative; z-index: 2; }
   .seccion { position: relative; max-width: 1180px; margin: 0 auto; padding: 72px 18px 24px; }
-  .titulo { position: relative; display: flex; align-items: baseline; gap: 14px; margin: 0 0 26px; will-change: transform; }
-  .titulo h2 { font: 400 clamp(34px, 10vw, 96px)/1 var(--display); margin: 0; text-transform: uppercase; }
+  .titulo { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0 0 26px; will-change: transform; }
+  .titulo h2 { font: 400 clamp(24px, 8vw, 96px)/1 var(--display); max-width: 100%; overflow-wrap: anywhere; margin: 0; text-transform: uppercase; }
   .titulo h2 i { color: var(--acento); }
   .titulo .mono { color: var(--tenue); }
   .fantasma { position: absolute; right: -2vw; top: 10px; font: 400 clamp(90px, 26vw, 300px)/.8 var(--display); text-transform: uppercase; color: rgba(238,241,250,.035);
@@ -143,11 +143,12 @@
   /* ---------- encargos ---------- */
   #encargos .encabezado { display: flex; align-items: center; margin-bottom: 10px; }
   .respuesta { margin-top: 10px; padding: 12px 14px; background: rgba(238,241,250,.05); border-left: 2px solid var(--acento);
-    white-space: pre-wrap; font-size: 14px; line-height: 1.55; cursor: pointer; }
+    white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.55; cursor: pointer; }
   .respuesta.plegada { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   #formLlave { margin-top: 12px; font-size: 13px; color: var(--tenue); }
   #formLlave p { margin: 0 0 8px; }
-  #formLlave .fila { display: flex; gap: 8px; }
+  #formLlave .fila { display: flex; flex-wrap: wrap; gap: 8px; }
+  #formLlave .fila > * { min-width: 0; }
   #formLlave input { flex: 1; min-width: 0; height: 44px; border-radius: 22px; border: 1px solid var(--linea); background: transparent; padding: 0 14px; font-size: 16px; outline: none; }
   #conectar { margin: 12px 0 0; }
 
@@ -177,7 +178,7 @@
   ul.lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
   ul.lista li { padding: 13px 0; border-top: 1px solid rgba(255,255,255,.08); }
   ul.lista li:first-child { border-top: 0; padding-top: 2px; }
-  ul.lista li .t { display: block; font-size: 15px; }
+  ul.lista li .t { display: block; font-size: 15px; overflow-wrap: anywhere; }
   ul.lista li .m { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 7px; font: 12px var(--mono); color: var(--tenue); align-items: center; }
   ul.lista li a.t { text-decoration: none; }
   ul.lista li a.t:hover { text-decoration: underline; text-decoration-color: var(--acento); }
@@ -260,7 +261,7 @@
       <div class="titulo" data-p=".08"><h2>Agenda<i>.</i></h2><span class="mono">tu google calendar</span></div>
       <div class="rejilla dos">
         <div class="tarjeta" data-p=".03">
-          <h3>Próximos 7 días <button type="button" class="pedirle" id="calRefrescar">Actualizar</button></h3>
+          <h3>Hoy en tu calendario <button type="button" class="pedirle" id="calRefrescar">Actualizar</button></h3>
           <ul class="lista" id="calEventos"><li class="vacio">Conecta tu Google Calendar para ver aquí tus eventos.</li></ul>
           <button type="button" class="boton lleno" id="calConectar" style="margin-top:14px">Conectar Google Calendar</button>
         </div>
@@ -556,7 +557,7 @@ function contexto() {
     `- Decido yo: ${D.decides.slice(0, 6).map(t => corto(t.texto, 100)).join(' | ') || 'nada'}.`,
     `- PR abiertos: ${D.prs.map(p => `${p.repo} #${p.numero} ${p.titulo}`).join(' | ') || 'ninguno'}.`,
     `- Bloqueado/esperando: ${D.bloqueado.map(t => corto(t.texto, 100)).join(' | ') || 'nada'}.`,
-    EVENTOS.length ? `- Mi agenda (7 días): ${EVENTOS.slice(0, 10).map(e => `${(e.start.dateTime || e.start.date).slice(0, 16).replace('T', ' ')} ${e.summary || ''}`).join(' | ')}.` : '',
+    EVENTOS.length ? `- Mi agenda de hoy: ${EVENTOS.slice(0, 10).map(e => `${(e.start.dateTime || e.start.date).slice(0, 16).replace('T', ' ')} ${e.summary || ''}`).join(' | ')}.` : '',
     'Regla: no inventes cifras ni estados; si falta un dato, dilo. Pide mi sí antes de algo que no se pueda deshacer.'
   ].filter(Boolean).join('\n');
 }
@@ -598,7 +599,8 @@ function hablar(t, sinAviso, frase) {
 
 // ---------- encargos (issues "Mimir:" en motores-hub) ----------
 const REPO = 'antoniosanpinero-alt/motores-hub';
-const llave = () => localStorage.getItem('jarvis-llave') || '';
+const limpiaLlave = v => String(v || '').replace(/[^\x21-\x7e]/g, '');   // quita espacios, saltos y letras raras al pegar
+const llave = () => limpiaLlave(localStorage.getItem('jarvis-llave'));
 async function gh(ruta, opciones = {}) {
   const r = await fetch(`https://api.github.com/repos/${REPO}${ruta}`, { ...opciones,
     headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + llave(), 'X-GitHub-Api-Version': '2022-11-28', ...(opciones.body ? { 'Content-Type': 'application/json' } : {}) } });
@@ -659,7 +661,15 @@ async function cargarEncargos() {
       if (listo) avisarListo(i);
     });
     PRIMERA_CARGA = false;
-  } catch (e) { ul.textContent = ''; ul.append(el('li', { className: 'vacio', textContent: 'No pude leer tus encargos: ' + e.message })); }
+  } catch (e) {
+    // "Failed to fetch" = no llegó a hablar con GitHub (red caída, PC recién despertado, un bloqueador de anuncios…).
+    // No borramos lo que ya se veía: avisamos y reintentamos solos.
+    const red = e instanceof TypeError;
+    const msg = red ? 'Ahora mismo no llego a GitHub (¿sin internet o un bloqueador de anuncios?). Reintento solo en unos segundos.' : 'No pude leer tus encargos: ' + e.message;
+    if (red && ul.querySelector('li:not(.vacio)')) { avisar(msg); }
+    else { ul.textContent = ''; ul.append(el('li', { className: 'vacio', textContent: msg })); }
+    if (red) setTimeout(() => { if (!document.hidden) cargarEncargos(); }, 6000);
+  }
 }
 function escuchar(n) {
   const b = el('button', { className: 'pedirle', type: 'button', textContent: '▶ Escuchar' });
@@ -679,7 +689,7 @@ $('#conectar').addEventListener('click', () => {
 });
 $('#formLlave').addEventListener('submit', async ev => {
   ev.preventDefault();
-  const v = $('#llave').value.trim(); if (!v) return;
+  const v = limpiaLlave($('#llave').value); if (!v) return;
   localStorage.setItem('jarvis-llave', v);
   try { await gh(''); $('#formLlave').classList.add('oculto'); $('#llave').value = ''; hablar('Mimir conectado. Cuando quieras, mándame un encargo.', false, 'conectado'); pintarConectar(); cargarEncargos(); }
   catch (e) { localStorage.removeItem('jarvis-llave'); avisar('Esa llave no sirve: ' + e.message); }
@@ -731,18 +741,14 @@ async function cargarAgenda() {
   const ul = $('#calEventos');
   try {
     const desde = new Date(); desde.setHours(0, 0, 0, 0);
-    const hasta = new Date(desde.getTime() + 7 * 86400000);
+    const hasta = new Date(desde); hasta.setDate(hasta.getDate() + 1);   // (19 dic) Antonio: solo el día de hoy
     const j = await gcal(`?singleEvents=true&orderBy=startTime&maxResults=40&timeMin=${encodeURIComponent(desde.toISOString())}&timeMax=${encodeURIComponent(hasta.toISOString())}`);
     EVENTOS = j.items || [];
     $('#calConectar').classList.add('oculto');
     ul.textContent = '';
-    if (!EVENTOS.length) { ul.append(el('li', { className: 'vacio', textContent: 'Nada en los próximos 7 días. Semana libre para producir.' })); return; }
-    const hoy = diaClave(new Date()), manana = diaClave(new Date(Date.now() + 86400000));
-    let ultimo = '';
+    if (!EVENTOS.length) { ul.append(el('li', { className: 'vacio', textContent: 'Hoy no tienes nada en el calendario. Día libre para producir.' })); return; }
     for (const ev of EVENTOS) {
       const todoDia = !ev.start.dateTime, ini = new Date(ev.start.dateTime || ev.start.date + 'T00:00:00');
-      const k = diaClave(ini);
-      if (k !== ultimo) { ultimo = k; ul.append(el('li', { className: 'dia', textContent: k === hoy ? 'Hoy' : k === manana ? 'Mañana' : fechaMadrid(ini, { weekday: 'long', day: 'numeric', month: 'short' }) })); }
       ul.append(el('li', {}, el('a', { className: 't', href: ev.htmlLink, target: '_blank', rel: 'noopener', textContent: ev.summary || '(sin título)' }),
         meta(chip(todoDia ? 'todo el día' : fechaMadrid(ini, { hour: '2-digit', minute: '2-digit' }), 'verde'), ev.location && el('span', { textContent: ev.location }))));
     }
