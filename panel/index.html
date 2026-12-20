@@ -997,7 +997,10 @@ function estado(t) { $('#orbeEstado').textContent = t; }
   function medir() { dpr = Math.min(movil ? 1.25 : 2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; R = movil ? Math.min(W * .82, H * .4) : Math.min(W * .36, H * .62); }
   addEventListener('resize', medir); medir();
   const t0 = performance.now(); let energia = 0, visible = true, corriendo = true;
-  new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible && !reducir && !corriendo) { corriendo = true; requestAnimationFrame(cuadro); } }).observe(cv);
+  // (20 dic) Si Windows/Android tiene las animaciones apagadas ("reducir movimiento"), la flor se dibuja quieta,
+  // pero se vuelve a dibujar cuando aparece o cambia de tamaño (antes se quedaba en blanco: solo se pintaba a tamaño 0).
+  new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible && !corriendo) { corriendo = !reducir; requestAnimationFrame(cuadro); } }).observe(cv);
+  if (reducir) new ResizeObserver(() => { if (cv.clientWidth && !corriendo) requestAnimationFrame(cuadro); }).observe(cv);
   // Ratón (solo PC): los hilos se doblan hacia el puntero y la flor gira más cuanto más rápido lo mueves.
   const raton = { x: 0, y: 0, ox: 0, oy: 0, fuerza: 0, giro: 0, dentro: false };
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -1061,7 +1064,7 @@ function estado(t) { $('#orbeEstado').textContent = t; }
     cx.fillStyle = n; cx.beginPath(); cx.arc(0, 0, R * .09 * (1 + energia), 0, 6.29); cx.fill();
     if (!reducir && visible) requestAnimationFrame(cuadro); else corriendo = false;
   }
-  requestAnimationFrame(cuadro);
+  corriendo = !reducir; requestAnimationFrame(cuadro);
 })();
 
 // ---------- parallax ----------
