@@ -318,6 +318,7 @@
         <div class="fila"><input id="llave" type="password" placeholder="github_pat_…" aria-label="Llave de GitHub"><button class="boton lleno" type="submit">Guardar</button></div>
       </form>
       <button type="button" class="pedirle" id="conectar"></button>
+      <button type="button" class="pedirle" id="alAbrir"></button>
     </section>
 
     <section class="seccion" id="ritmo">
@@ -464,7 +465,8 @@ function listo(datos) {
   $('#sello').textContent = 'Datos ' + haceCuanto(datos.generado);
   $('#abrirClaude').href = (D.enlaces && D.enlaces.claude) || 'https://claude.ai/new';
   pintarConectar(); cargarEncargos(); cargarNoticias();
-  if (ABRIR_ESCUCHANDO) { history.replaceState(null, '', location.pathname); setTimeout(() => { try { escuchar(); } catch { $('#mic').classList.add('llama'); } }, 400); }
+  if (ABRIR_ESCUCHANDO) history.replaceState(null, '', location.pathname);
+  if (ABRIR_ESCUCHANDO || (EN_APP && escuchaAlAbrir())) escucharSolo();
 
   const h = Number(new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', hour: 'numeric', hour12: false }).format(new Date()));
   const st = $('#saludoTitulo'); st.textContent = (h < 6 ? 'Buenas noches' : h < 14 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches') + ', ';
@@ -594,14 +596,35 @@ function escuchar() {
   reco.onresult = ev => { $('#pregunta').value = [...ev.results].map(r => r[0].transcript).join(' '); };
   reco.onend = () => { ESCUCHANDO = false; $('#mic').classList.remove('escuchando'); estado('en espera'); if ($('#pregunta').value.trim()) $('#pedir').requestSubmit(); };
   reco.onerror = e => {
-    if (e.error === 'not-allowed' && ABRIR_ESCUCHANDO) { $('#mic').classList.add('llama'); avisar('Toca el micro y háblame.'); return; }
+    if (e.error === 'not-allowed' && AUTO) { $('#mic').classList.add('llama'); avisar('Toca el micro y háblame.'); return; }
     avisar('No te he oído (' + e.error + ').');
   };
   reco.start();
 }
-$('#mic').addEventListener('click', () => { $('#mic').classList.remove('llama'); escuchar(); });
+$('#mic').addEventListener('click', () => { AUTO = false; $('#mic').classList.remove('llama'); escuchar(); });
 // (20 dic) "Oye Mimir": el acceso directo abre el panel con ?escuchar=1 y se pone a escuchar solo
 const ABRIR_ESCUCHANDO = new URLSearchParams(location.search).has('escuchar');
+// (20 dic) Opción "escuchar nada más abrir la app": para el doble toque del botón lateral (Samsung abre la app de Mimir)
+const EN_APP = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const escuchaAlAbrir = () => localStorage.getItem('mimir-escucha-al-abrir') === '1';
+let AUTO = false, OCULTO_DESDE = 0;
+function escucharSolo() {
+  AUTO = true;
+  setTimeout(() => { try { if (!ESCUCHANDO) escuchar(); } catch { $('#mic').classList.add('llama'); } }, 400);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { OCULTO_DESDE = Date.now(); return; }
+  // vuelve a primer plano tras 20 s o más (p. ej. doble toque con la app ya abierta)
+  if (D && EN_APP && escuchaAlAbrir() && OCULTO_DESDE && Date.now() - OCULTO_DESDE > 20000) escucharSolo();
+});
+function pintarAlAbrir() {
+  $('#alAbrir').textContent = '🎙 Escuchar nada más abrir la app: ' + (escuchaAlAbrir() ? 'SÍ' : 'no');
+}
+$('#alAbrir').addEventListener('click', () => {
+  localStorage.setItem('mimir-escucha-al-abrir', escuchaAlAbrir() ? '0' : '1'); pintarAlAbrir();
+  avisar(escuchaAlAbrir() ? 'Hecho: al abrir la app de Mimir me pondré a escucharte.' : 'Hecho: al abrir la app ya no escucho solo.');
+});
+pintarAlAbrir();
 
 // ---------- Mimir: pedir ----------
 $('#pedir').addEventListener('submit', ev => {
@@ -759,7 +782,7 @@ async function cargarEncargos() {
       const r = resp[k], listo = i.state === 'closed' || (r && r.terminado);
       const situacion = listo ? chip('listo', 'verde') : chip('trabajando…', 'ambar');
       const li = el('li', {}, el('span', { className: 't', textContent: i.title.replace(/^Mimir:\s*/, '') }),
-        meta(chip('#' + i.number), situacion, haceCuanto(i.updated_at), listo ? escuchar(i.number) : null,
+        meta(chip('#' + i.number), situacion, haceCuanto(i.updated_at), listo ? botonEscuchar(i.number) : null,
           el('a', { className: 'pedirle', href: i.html_url, target: '_blank', rel: 'noopener', textContent: 'GitHub ↗' })));
       if (r && r.texto) {
         const caja = el('div', { className: 'respuesta' + (k === 0 ? '' : ' plegada'), textContent: r.texto });
@@ -780,7 +803,7 @@ async function cargarEncargos() {
     if (red) setTimeout(() => { if (!document.hidden) cargarEncargos(); }, 6000);
   }
 }
-function escuchar(n) {
+function botonEscuchar(n) {
   const b = el('button', { className: 'pedirle', type: 'button', textContent: '▶ Escuchar' });
   b.addEventListener('click', async () => {
     try { await reproducir(await audioCifrado(`../voz/encargo-${n}.enc.json`)); }
