@@ -103,6 +103,18 @@
   #pedir .mic svg { width: 20px; height: 20px; }
   #pedir .mic.escuchando { background: var(--claro); color: var(--fondo); }
   #aviso { min-height: 20px; font-size: 13px; color: var(--claro); margin-top: 10px; }
+  /* (20 dic) la respuesta de Mimir sale aquí, debajo de la barra */
+  #contesta { margin-top: 10px; padding: 14px 16px; border-radius: 18px; max-width: 560px;
+    background: linear-gradient(145deg, rgba(255,255,255,.10), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.14);
+    backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%); }
+  #contestaQue { color: var(--tenue); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+  #contestaVoz { margin: 6px 0 8px; font-size: 16px; line-height: 1.5; color: var(--claro); overflow-wrap: anywhere; }
+  #contesta.pensando #contestaVoz::after { content: ' ●'; color: var(--acento); animation: latido 1.2s infinite; }
+  @keyframes latido { 50% { opacity: .2; } }
+  .fila-contesta { display: flex; gap: 18px; flex-wrap: wrap; justify-content: flex-start; }
+  .fila-contesta .pedirle { margin: 0; }
+  #saludo #contesta p#contestaVoz { color: var(--claro); max-width: none; }
+  #contestaTodo { margin-top: 10px; max-height: 40vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.55; color: var(--claro); }
   .bajar { position: absolute; left: 50%; bottom: calc(22px + var(--seguro-abajo)); transform: translateX(-50%); color: var(--tenue); text-decoration: none; display: none; }
 
   /* ---------- secciones ---------- */
@@ -134,6 +146,29 @@
   .fila2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
   .fila2 #calFecha { grid-column: 1 / -1; }
   @media (min-width: 760px) { .fila2 { grid-template-columns: 1.3fr 1fr 1fr; } .fila2 #calFecha { grid-column: auto; } }
+  /* (20 dic) micro que llama la atención cuando el navegador pide un toque para escuchar */
+  #mic.llama { box-shadow: 0 0 0 0 rgba(86,244,118,.7); animation: llamada 1.4s infinite; }
+  @keyframes llamada { 70% { box-shadow: 0 0 0 16px rgba(86,244,118,0); } 100% { box-shadow: 0 0 0 0 rgba(86,244,118,0); } }
+  /* (20 dic) noticias de IA */
+  .encabezado-noticias { display: flex; gap: 14px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: 6px; }
+  .noticias-voz { margin: 0; flex: 1 1 260px; font-size: 15px; line-height: 1.55; color: var(--claro); }
+  ul.noticias li .resumen { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--claro); opacity: .85; }
+  ul.noticias li .importa { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: var(--acento); }
+  /* (20 dic) calendario de mes */
+  .mes-cab { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+  .mes-cab h3 { margin: 0; flex: 1; text-align: center; }
+  .mes-flecha { width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); color: var(--claro); font-size: 20px; cursor: pointer; }
+  .mes-rejilla { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .mes-rejilla .sem { font: 500 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--tenue); text-align: center; padding-bottom: 4px; }
+  .mes-rejilla button { aspect-ratio: 1; min-height: 38px; border-radius: 12px; border: 1px solid transparent; background: rgba(255,255,255,.035); color: var(--claro);
+    font: 500 14px var(--texto); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; }
+  .mes-rejilla button.fuera { opacity: .3; }
+  .mes-rejilla button.hoy { border-color: var(--acento); color: var(--acento); }
+  .mes-rejilla button.elegido { background: rgba(142,68,255,.35); border-color: rgba(142,68,255,.8); color: var(--claro); }
+  .mes-rejilla .puntos { display: flex; gap: 3px; height: 5px; }
+  .mes-rejilla .puntos i { width: 5px; height: 5px; border-radius: 50%; background: var(--lavanda); }
+  .mes-rejilla button.hoy .puntos i { background: var(--acento); }
+  .dia-titulo { margin: 18px 0 6px; }
   .marca-check { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--tenue); margin: 2px 0 14px; }
   .nota { font-size: 13px; color: var(--tenue); margin: 16px 0 0; }
   .nota b { color: var(--claro); font-weight: 500; }
@@ -242,6 +277,12 @@
         <a class="boton" id="abrirClaude" target="_blank" rel="noopener">Abrir Claude ↗</a>
       </div>
       <div id="aviso" role="status"></div>
+      <div id="contesta" class="oculto" aria-live="polite">
+        <div class="mono" id="contestaQue"></div>
+        <p id="contestaVoz"></p>
+        <div class="fila-contesta"><button type="button" class="pedirle" id="contestaOir">▶ Escuchar</button><button type="button" class="pedirle" id="contestaVer">Ver respuesta completa</button></div>
+        <div id="contestaTodo" class="oculto"></div>
+      </div>
     </div></div>
     <a class="bajar mono" href="#hoy">↓ Hoy</a>
   </section>
@@ -257,31 +298,15 @@
       </div>
     </section>
 
-    <section class="seccion" id="agenda">
-      <div class="titulo" data-p=".08"><h2>Agenda<i>.</i></h2><span class="mono">tu google calendar</span></div>
-      <div class="rejilla dos">
-        <div class="tarjeta" data-p=".03">
-          <h3>Hoy en tu calendario <button type="button" class="pedirle" id="calRefrescar">Actualizar</button></h3>
-          <ul class="lista" id="calEventos"><li class="vacio">Conecta tu Google Calendar para ver aquí tus eventos.</li></ul>
-          <button type="button" class="boton lleno" id="calConectar" style="margin-top:14px">Conectar Google Calendar</button>
-        </div>
-        <div class="tarjeta" data-p=".07">
-          <h3>Nuevo evento</h3>
-          <form id="calNuevo" autocomplete="off">
-            <input id="calTitulo" class="campo" type="text" placeholder="Qué (ej. Grabar beat nuevo)" aria-label="Título del evento" required>
-            <div class="fila2">
-              <input id="calFecha" class="campo" type="date" aria-label="Día" required>
-              <input id="calHora" class="campo" type="time" aria-label="Hora (vacío = todo el día)">
-              <select id="calDura" class="campo" aria-label="Duración"><option value="15">15 min</option><option value="30">30 min</option><option value="60" selected>1 h</option><option value="120">2 h</option><option value="240">4 h</option></select>
-            </div>
-            <label class="marca-check"><input id="calAlarma" type="checkbox" checked> Avisarme en el móvil (a la hora y 10 min antes)</label>
-            <button class="boton lleno" type="submit">Guardar en el calendario</button>
-          </form>
-          <p class="nota">¿Una <b>alarma de verdad</b> que suene aunque el móvil esté en silencio? Díselo a la app de Claude en Android ("pon una alarma a las 7:30"): ella sí puede ponerla.</p>
-        </div>
+
+    <section class="seccion" id="noticias">
+      <div class="titulo" data-p=".08"><h2>Noticias IA<i>.</i></h2><span class="mono" id="noticiasCuando">cada mañana</span></div>
+      <div class="tarjeta" data-p=".03">
+        <div class="encabezado-noticias"><p id="noticiasVoz" class="noticias-voz">Las noticias de IA de hoy aparecerán aquí cada mañana.</p>
+          <button type="button" class="pedirle" id="noticiasOir">▶ Escúchalas</button></div>
+        <ul class="lista noticias" id="noticiasLista"></ul>
       </div>
     </section>
-
     <section class="seccion" id="encargosSec">
       <div class="titulo" data-p=".08"><h2>Encargos<i>.</i></h2><span class="mono">lo que le pides a Mimir</span></div>
       <div class="tarjeta" id="encargos">
@@ -330,6 +355,35 @@
           <h3 style="margin-top:22px">Hecho hace poco</h3><ul class="lista" id="hechas"></ul></div>
       </div>
     </section>
+    <section class="seccion" id="agenda">
+      <div class="titulo" data-p=".08"><h2>Agenda<i>.</i></h2><span class="mono">tu google calendar</span></div>
+      <div class="rejilla dos">
+        <div class="tarjeta" data-p=".03">
+          <div class="mes-cab"><button type="button" class="mes-flecha" id="mesAntes" aria-label="Mes anterior">‹</button>
+            <h3 id="mesNombre">Calendario</h3>
+            <button type="button" class="mes-flecha" id="mesDespues" aria-label="Mes siguiente">›</button>
+            <button type="button" class="pedirle" id="calRefrescar">Hoy ↺</button></div>
+          <div class="mes-rejilla" id="mesRejilla" role="grid" aria-label="Mes"></div>
+          <h3 class="dia-titulo" id="diaTitulo">Hoy</h3>
+          <ul class="lista" id="calEventos"><li class="vacio">Conecta tu Google Calendar para ver aquí tus eventos.</li></ul>
+          <button type="button" class="boton lleno" id="calConectar" style="margin-top:14px">Conectar Google Calendar</button>
+        </div>
+        <div class="tarjeta" data-p=".07">
+          <h3>Nuevo evento</h3>
+          <form id="calNuevo" autocomplete="off">
+            <input id="calTitulo" class="campo" type="text" placeholder="Qué (ej. Grabar beat nuevo)" aria-label="Título del evento" required>
+            <div class="fila2">
+              <input id="calFecha" class="campo" type="date" aria-label="Día" required>
+              <input id="calHora" class="campo" type="time" aria-label="Hora (vacío = todo el día)">
+              <select id="calDura" class="campo" aria-label="Duración"><option value="15">15 min</option><option value="30">30 min</option><option value="60" selected>1 h</option><option value="120">2 h</option><option value="240">4 h</option></select>
+            </div>
+            <label class="marca-check"><input id="calAlarma" type="checkbox" checked> Avisarme en el móvil (a la hora y 10 min antes)</label>
+            <button class="boton lleno" type="submit">Guardar en el calendario</button>
+          </form>
+          <p class="nota">¿Una <b>alarma de verdad</b> que suene aunque el móvil esté en silencio? Díselo a la app de Claude en Android ("pon una alarma a las 7:30"): ella sí puede ponerla.</p>
+        </div>
+      </div>
+    </section>
     <footer class="mono">Mimir · la cabeza que lo sabe todo · <a href="../">abrir el cerebro ↗</a></footer>
   </main>
 </div>
@@ -337,10 +391,11 @@
 <nav id="pestanas" class="oculto" aria-label="Secciones">
   <a href="#portada" class="activa">Mimir</a>
   <a href="#hoy">Hoy</a>
-  <a href="#agenda">Agenda</a>
+  <a href="#noticias">Noticias</a>
   <a href="#encargosSec">Encargos</a>
   <a href="#motoresSec">Motores</a>
   <a href="#tablero">Tablero</a>
+  <a href="#agenda">Agenda</a>
 </nav>
 
 <script>
@@ -408,7 +463,8 @@ function listo(datos) {
   $('#app').classList.remove('oculto'); $('#pestanas').classList.remove('oculto');
   $('#sello').textContent = 'Datos ' + haceCuanto(datos.generado);
   $('#abrirClaude').href = (D.enlaces && D.enlaces.claude) || 'https://claude.ai/new';
-  pintarConectar(); cargarEncargos();
+  pintarConectar(); cargarEncargos(); cargarNoticias();
+  if (ABRIR_ESCUCHANDO) { history.replaceState(null, '', location.pathname); setTimeout(() => { try { escuchar(); } catch { $('#mic').classList.add('llama'); } }, 400); }
 
   const h = Number(new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', hour: 'numeric', hour12: false }).format(new Date()));
   const st = $('#saludoTitulo'); st.textContent = (h < 6 ? 'Buenas noches' : h < 14 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches') + ', ';
@@ -530,16 +586,22 @@ if ('speechSynthesis' in window) { speechSynthesis.getVoices(); speechSynthesis.
 // ---------- Mimir: dictado ----------
 const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
 let reco = null;
-$('#mic').addEventListener('click', () => {
+function escuchar() {
   if (!Reco) return avisar('Este navegador no deja dictar. Prueba con Chrome.');
   if (ESCUCHANDO && reco) { reco.stop(); return; }
   reco = new Reco(); reco.lang = 'es-ES'; reco.interimResults = true;
   reco.onstart = () => { ESCUCHANDO = true; $('#mic').classList.add('escuchando'); estado('escuchando'); };
   reco.onresult = ev => { $('#pregunta').value = [...ev.results].map(r => r[0].transcript).join(' '); };
   reco.onend = () => { ESCUCHANDO = false; $('#mic').classList.remove('escuchando'); estado('en espera'); if ($('#pregunta').value.trim()) $('#pedir').requestSubmit(); };
-  reco.onerror = e => avisar('No te he oído (' + e.error + ').');
+  reco.onerror = e => {
+    if (e.error === 'not-allowed' && ABRIR_ESCUCHANDO) { $('#mic').classList.add('llama'); avisar('Toca el micro y háblame.'); return; }
+    avisar('No te he oído (' + e.error + ').');
+  };
   reco.start();
-});
+}
+$('#mic').addEventListener('click', () => { $('#mic').classList.remove('llama'); escuchar(); });
+// (20 dic) "Oye Mimir": el acceso directo abre el panel con ?escuchar=1 y se pone a escuchar solo
+const ABRIR_ESCUCHANDO = new URLSearchParams(location.search).has('escuchar');
 
 // ---------- Mimir: pedir ----------
 $('#pedir').addEventListener('submit', ev => {
@@ -562,6 +624,7 @@ function contexto() {
   ].filter(Boolean).join('\n');
 }
 async function enviarAClaude(peticion) {
+  if (calListo() && !EVENTOS.length) { try { await cargarAgenda(); } catch {} }   // que Mimir sepa tu agenda de hoy
   const texto = `${peticion}\n\n${contexto()}`;
   if (JARVIS_API) {   // Fase 2: chat dentro del panel (aún no activo)
     estado('pensando'); avisar('Pensando…');
@@ -579,7 +642,8 @@ async function enviarAClaude(peticion) {
       const r = await gh('/issues', { method: 'POST', body: JSON.stringify({ title: titulo,
         body: `@claude ${peticion}\n\n---\n${contexto()}\n\n_Enviado desde el centro de mando._` }) });
       if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
-      avisar(`Encargo #${r.number} enviado. Mimir tarda ~1 min. Puedes irte: te aviso aquí cuando termine.`);
+      avisar('');
+      seguirEncargo(r.number, peticion);
       hablar('Recibido. Me pongo con ello.', true, 'recibido');
       cargarEncargos();
     } catch (e) { avisar('No pude enviar el encargo: ' + e.message); }
@@ -609,11 +673,56 @@ async function gh(ruta, opciones = {}) {
   if (!r.ok) throw new Error('GitHub respondió ' + r.status);
   return r.json();
 }
+// ---------- respuesta debajo de la barra ----------
+let SIGUIENDO = 0, SIGUE_T = 0;
+function seguirEncargo(n, pregunta) {
+  SIGUIENDO = n; clearTimeout(SIGUE_T);
+  const c = $('#contesta'); c.classList.remove('oculto'); c.classList.add('pensando');
+  $('#contestaQue').textContent = `Encargo #${n} · ${corto(pregunta, 60)}`;
+  $('#contestaVoz').textContent = 'Pensando… suele tardar menos de un minuto.';
+  $('#contestaTodo').textContent = ''; $('#contestaTodo').classList.add('oculto');
+  $('#contestaOir').classList.add('oculto'); $('#contestaVer').classList.add('oculto');
+  let vueltas = 0;
+  const mirar = async () => {
+    if (SIGUIENDO !== n) return;
+    try {
+      const r = await respuestaDe({ number: n });
+      if (r && r.terminado) return mostrarContesta(n, r);
+    } catch {}
+    if (++vueltas < 60) SIGUE_T = setTimeout(mirar, vueltas < 12 ? 6000 : 15000);
+    else $('#contestaVoz').textContent = 'Está tardando más de lo normal. La respuesta saldrá en Encargos cuando llegue.';
+  };
+  SIGUE_T = setTimeout(mirar, 8000);
+}
+async function oirContesta(n, r) {
+  // primero la voz buena (la genera el robot unos segundos después); si aún no está, la del navegador
+  for (let i = 0; i < 4; i++) {
+    try { return await reproducir(await audioCifrado(`../voz/encargo-${n}.enc.json`)); }
+    catch { await new Promise(ok => setTimeout(ok, 5000)); }
+  }
+  vozNavegador(r.voz || r.texto.slice(0, 300));
+}
+function mostrarContesta(n, r) {
+  AVISADOS.add(n); localStorage.setItem('mimir-avisados', JSON.stringify([...AVISADOS].slice(-50)));
+  const c = $('#contesta'); c.classList.remove('pensando');
+  $('#contestaVoz').textContent = r.voz || r.texto.slice(0, 280);
+  $('#contestaTodo').textContent = r.texto;
+  $('#contestaOir').classList.remove('oculto'); $('#contestaVer').classList.remove('oculto');
+  $('#contestaOir').onclick = () => oirContesta(n, r);
+  oirContesta(n, r);
+  cargarEncargos();
+}
+$('#contestaVer').addEventListener('click', () => {
+  const t = $('#contestaTodo'); t.classList.toggle('oculto');
+  $('#contestaVer').textContent = t.classList.contains('oculto') ? 'Ver respuesta completa' : 'Ocultar';
+});
 const RESPUESTAS = new Map();   // nº de encargo → texto de la respuesta
 const AVISADOS = new Set(JSON.parse(localStorage.getItem('mimir-avisados') || '[]'));
 let PRIMERA_CARGA = true;
+// Mimir termina con una línea "VOZ: ..." = resumen hablado corto. Se enseña aparte y es lo que se lee en alto.
+function vozDe(t) { const m = String(t || '').match(/^\s*\**VOZ:?\**:?\s*(.+)$/im); return m ? m[1].replace(/[*_`#>|()\[\]{}<>]/g, '').replace(/\s[-–—]\s/g, ', ').trim() : ''; }
 function limpiarRespuesta(t) {
-  t = String(t || '');
+  t = String(t || '').replace(/^\s*\**VOZ:?\**:?.*$/im, '');
   if (t.includes('---')) t = t.split('---').slice(1).join('---');
   return t.replace(/```[\s\S]*?```/g, '').replace(/<[^>]+>/g, '').replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/^\s*[-*]\s*\[[ xX]\]\s*/gm, '• ').replace(/[`*_#>|]/g, '').replace(/\n{3,}/g, '\n\n').trim();
@@ -623,10 +732,10 @@ async function respuestaDe(i) {
   const bot = cs.filter(c => c.user && c.user.type === 'Bot').pop();
   if (!bot) return null;
   const terminado = /finished|terminad|completed|error/i.test(bot.body.split('\n').slice(0, 3).join(' '));
-  return { texto: limpiarRespuesta(bot.body), terminado };
+  return { texto: limpiarRespuesta(bot.body), voz: vozDe(bot.body), terminado };
 }
 function avisarListo(i) {
-  if (AVISADOS.has(i.number)) return;
+  if (i.number === SIGUIENDO || AVISADOS.has(i.number)) return;   // el que sigues arriba ya se anuncia solo
   AVISADOS.add(i.number); localStorage.setItem('mimir-avisados', JSON.stringify([...AVISADOS].slice(-50)));
   if (PRIMERA_CARGA) return;   // lo que ya estaba hecho al abrir el panel no se anuncia
   const t = i.title.replace(/^Mimir:\s*/, '');
@@ -698,6 +807,33 @@ $('#refrescar').addEventListener('click', cargarEncargos);
 setInterval(() => { if (!document.hidden) cargarEncargos(); }, 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) cargarEncargos(); });
 
+
+// ---------- Noticias de IA (las prepara cada mañana el robot noticias.yml) ----------
+let NOTICIAS = null;
+async function cargarNoticias() {
+  try {
+    const r = await fetch('../noticias/noticias.enc.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('aún no hay');
+    NOTICIAS = JSON.parse(new TextDecoder().decode(await descifrarBytes(await r.json(), CLAVE)));
+  } catch { return; }
+  const ul = $('#noticiasLista'); ul.textContent = '';
+  $('#noticiasCuando').textContent = 'de ' + fechaMadrid(new Date(NOTICIAS.generado), { weekday: 'long', day: 'numeric', month: 'long' });
+  $('#noticiasVoz').textContent = NOTICIAS.voz || '';
+  if (!NOTICIAS.noticias.length) { ul.append(el('li', { className: 'vacio', textContent: 'Hoy no hay nada que merezca tu tiempo.' })); return; }
+  for (const n of NOTICIAS.noticias) {
+    ul.append(el('li', {},
+      el('a', { className: 't', href: n.enlace, target: '_blank', rel: 'noopener', textContent: n.titulo }),
+      meta(n.tema && chip(n.tema, n.tema === 'Claude' ? 'verde' : ''), n.fuente),
+      n.resumen && el('p', { className: 'resumen', textContent: n.resumen }),
+      n.importa && el('p', { className: 'importa', textContent: '→ ' + n.importa })));
+  }
+}
+$('#noticiasOir').addEventListener('click', async () => {
+  if (HABLANDO) return pararVoz();
+  try { await reproducir(await audioCifrado('../noticias/voz.enc.json')); }
+  catch { vozNavegador((NOTICIAS && NOTICIAS.voz) || 'Todavía no tengo las noticias de hoy.'); }
+});
+
 // ---------- Agenda: Google Calendar ----------
 // El ID de cliente NO es secreto: solo dice a Google "esta web es Mimir". El permiso lo das tú al pulsar Conectar.
 // La llave que devuelve Google dura 1 hora y se guarda solo en esta pestaña (nunca en GitHub).
@@ -736,29 +872,73 @@ async function gcal(ruta = '', opciones = {}) {
 }
 const fechaMadrid = (d, o) => new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', ...o }).format(d);
 const diaClave = d => fechaMadrid(d, { year: 'numeric', month: '2-digit', day: '2-digit' });
-let EVENTOS = [];
+let EVENTOS = [];            // los de HOY (van en el contexto de los encargos)
+let EV_MES = [], MES = new Date(), DIA_ELEGIDO = '';
+MES.setDate(1); MES.setHours(0, 0, 0, 0);
+const mayus = t => t.charAt(0).toUpperCase() + t.slice(1);
+const iniDe = ev => new Date(ev.start.dateTime || ev.start.date + 'T00:00:00');
+const claveLocal = d => d.toLocaleDateString('sv-SE');   // AAAA-MM-DD
+const claveEv = ev => ev.start.date || claveLocal(iniDe(ev));
+function pintarDia(clave) {
+  DIA_ELEGIDO = clave;
+  const ul = $('#calEventos'), hoyK = claveLocal(new Date());
+  const d = new Date(clave + 'T12:00:00');
+  $('#diaTitulo').textContent = clave === hoyK ? 'Hoy' : mayus(fechaMadrid(d, { weekday: 'long', day: 'numeric', month: 'long' }));
+  $('#calFecha').value = clave;
+  document.querySelectorAll('#mesRejilla button').forEach(b => b.classList.toggle('elegido', b.dataset.dia === clave && clave !== hoyK));
+  const lista = EV_MES.filter(ev => {   // los de todo el día pueden durar varios días
+    if (!ev.start.date) return claveEv(ev) === clave;
+    const f = ev.end && ev.end.date ? ev.end.date : ev.start.date;
+    return clave >= ev.start.date && clave < f;
+  });
+  ul.textContent = '';
+  if (!lista.length) { ul.append(el('li', { className: 'vacio', textContent: clave === hoyK ? 'Hoy no tienes nada en el calendario. Día libre para producir.' : 'Nada ese día.' })); return; }
+  for (const ev of lista) {
+    const todoDia = !ev.start.dateTime;
+    ul.append(el('li', {}, el('a', { className: 't', href: ev.htmlLink, target: '_blank', rel: 'noopener', textContent: ev.summary || '(sin título)' }),
+      meta(chip(todoDia ? 'todo el día' : fechaMadrid(iniDe(ev), { hour: '2-digit', minute: '2-digit' }), 'verde'), ev.location && el('span', { textContent: ev.location }))));
+  }
+}
+function primerLunes() { const d = new Date(MES); d.setDate(1 - ((MES.getDay() + 6) % 7)); return d; }
+function pintarMes() {
+  const g = $('#mesRejilla'); g.textContent = '';
+  $('#mesNombre').textContent = mayus(fechaMadrid(MES, { month: 'long', year: 'numeric' }));
+  ['L', 'M', 'X', 'J', 'V', 'S', 'D'].forEach(t => g.append(el('div', { className: 'sem', textContent: t })));
+  const ini = primerLunes(), hoyK = claveLocal(new Date()), cuenta = {};
+  EV_MES.forEach(ev => { const k = claveEv(ev); cuenta[k] = (cuenta[k] || 0) + 1; });
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(ini); d.setDate(ini.getDate() + i);
+    if (i === 35 && d.getMonth() !== MES.getMonth()) break;   // 5 semanas si no hace falta la 6ª
+    const k = claveLocal(d), n = Math.min(cuenta[k] || 0, 3);
+    const b = el('button', { type: 'button', className: [d.getMonth() !== MES.getMonth() ? 'fuera' : '', k === hoyK ? 'hoy' : '', k === DIA_ELEGIDO && k !== hoyK ? 'elegido' : ''].join(' ').trim() },
+      el('span', { textContent: d.getDate() }), el('span', { className: 'puntos' }, ...Array.from({ length: n }, () => el('i'))));
+    b.dataset.dia = k;
+    b.setAttribute('aria-label', fechaMadrid(d, { weekday: 'long', day: 'numeric', month: 'long' }) + (cuenta[k] ? `, ${cuenta[k]} eventos` : ''));
+    b.addEventListener('click', () => pintarDia(k));
+    g.append(b);
+  }
+}
 async function cargarAgenda() {
-  const ul = $('#calEventos');
   try {
-    const desde = new Date(); desde.setHours(0, 0, 0, 0);
-    const hasta = new Date(desde); hasta.setDate(hasta.getDate() + 1);   // (19 dic) Antonio: solo el día de hoy
-    const j = await gcal(`?singleEvents=true&orderBy=startTime&maxResults=40&timeMin=${encodeURIComponent(desde.toISOString())}&timeMax=${encodeURIComponent(hasta.toISOString())}`);
-    EVENTOS = j.items || [];
+    const desde = primerLunes(), hasta = new Date(desde); hasta.setDate(desde.getDate() + 42);
+    const j = await gcal(`?singleEvents=true&orderBy=startTime&maxResults=250&timeMin=${encodeURIComponent(desde.toISOString())}&timeMax=${encodeURIComponent(hasta.toISOString())}`);
+    EV_MES = j.items || [];
+    const hoyK = claveLocal(new Date()), mesK = claveLocal(MES).slice(0, 7);
+    if (claveLocal(desde) <= hoyK && hoyK < claveLocal(hasta)) EVENTOS = EV_MES.filter(ev => claveEv(ev) === hoyK);
     $('#calConectar').classList.add('oculto');
-    ul.textContent = '';
-    if (!EVENTOS.length) { ul.append(el('li', { className: 'vacio', textContent: 'Hoy no tienes nada en el calendario. Día libre para producir.' })); return; }
-    for (const ev of EVENTOS) {
-      const todoDia = !ev.start.dateTime, ini = new Date(ev.start.dateTime || ev.start.date + 'T00:00:00');
-      ul.append(el('li', {}, el('a', { className: 't', href: ev.htmlLink, target: '_blank', rel: 'noopener', textContent: ev.summary || '(sin título)' }),
-        meta(chip(todoDia ? 'todo el día' : fechaMadrid(ini, { hour: '2-digit', minute: '2-digit' }), 'verde'), ev.location && el('span', { textContent: ev.location }))));
-    }
+    pintarMes();
+    pintarDia(DIA_ELEGIDO.slice(0, 7) === mesK ? DIA_ELEGIDO : (hoyK.slice(0, 7) === mesK ? hoyK : claveLocal(MES)));
   } catch (e) {
-    ul.textContent = ''; ul.append(el('li', { className: 'vacio', textContent: 'No pude leer tu calendario: ' + e.message }));
+    const ul = $('#calEventos'); ul.textContent = ''; ul.append(el('li', { className: 'vacio', textContent: 'No pude leer tu calendario: ' + e.message }));
     $('#calConectar').classList.remove('oculto');
   }
 }
+function moverMes(n) { MES.setMonth(MES.getMonth() + n); DIA_ELEGIDO = ''; EV_MES = []; pintarMes(); if (calListo()) cargarAgenda(); }
+$('#mesAntes').addEventListener('click', () => moverMes(-1));
+$('#mesDespues').addEventListener('click', () => moverMes(1));
 $('#calConectar').addEventListener('click', async () => { if (await conectarCalendar()) cargarAgenda(); });
-$('#calRefrescar').addEventListener('click', cargarAgenda);
+$('#calRefrescar').addEventListener('click', () => { MES = new Date(); MES.setDate(1); MES.setHours(0, 0, 0, 0); DIA_ELEGIDO = ''; cargarAgenda(); });
+pintarMes();
 $('#calFecha').value = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
 $('#calNuevo').addEventListener('submit', async ev => {
   ev.preventDefault();
